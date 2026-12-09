@@ -2838,3 +2838,9 @@ Dieses Protokoll dokumentiert den wesentlichen Arbeitsverlauf des Praktikums und
 - **Absicherung im Code (`run --wait-for-gpu`, neu `run_waiting`):** Warten ohne Dateisperre; wer zuerst GPUs bekommt, legt `.claim` im Batchordner atomar an (`O_CREAT|O_EXCL`, NFS 4.2 auf `compnfs1`), erst dann Sperre und Start. Andere Runner beenden sich, sobald sie eine GPU finden und `.claim` sehen, bzw. sofort beim Start. Inhalt von `.claim`: Host, GPU, UTC-Zeit. Test mit zwei gleichzeitigen Runnern (Attrappen für `autocvd` und Simulation, Kopie im Scratch): genau einer übernimmt.
 - **Umstellung:** Die fünf noch wartenden Runner (alter Code, hielten die Sperre während des Wartens) wurden beendet und mit dem neuen Code neu gestartet (Logs jetzt `runner_<Knoten>.log` je Fall). Zusätzlich in die Warteschlange: 0,1 cm⁻³ auf `compgpu9`, 5 cm⁻³ auf `compgpu8`.
 - **Warteschlange danach:** 0,1 → compgpu7 + compgpu9; 5 → compgpu10 + compgpu8; 10 → compgpu11; 50 → compgpu12; 100 → compgpu14. Hintergrund-Wächter (Claude-Sitzung) prüft minütlich Manifeste und `.claim`; bei einem Start werden die übrigen Wartenden dieses Falls beendet und auf dem Knoten der nächste offene Fall eingereiht.
+
+## 2026-12-09 – 256³: dritter Lauf gestartet (Claude)
+
+- n_H = 0,1 cm⁻³ auf `compgpu9` GPU 6 (A100) um 19:33:36 MEZ übernommen (`.claim`). Der zweite Warteprozess für 0,1 auf `compgpu7` wurde beendet.
+- Nachgereiht: 5 cm⁻³ zusätzlich auf `compgpu9` (wartet nun auf compgpu8, compgpu9, compgpu10); 10 cm⁻³ zusätzlich auf `compgpu7` (wartet nun auf compgpu7 und compgpu11).
+- Läuft: 1 (compgpu9 GPU 5), 0,5 (compgpu8 GPU 2), 0,1 (compgpu9 GPU 6). Wartend: 5, 10, 50 (compgpu12), 100 (compgpu14).
