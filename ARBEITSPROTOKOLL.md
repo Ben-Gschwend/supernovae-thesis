@@ -2893,3 +2893,16 @@ Dieses Protokoll dokumentiert den wesentlichen Arbeitsverlauf des Praktikums und
 - n_H = 100 cm⁻³ (`compgpu9` GPU 6) `complete` 22:00 MEZ (≈ 75 min), Rand ungestört. Vorläufig t_sf = 1,893 kyr, R_sf = 2,55 pc (128³: 1,602 / 2,45; 64³: 1,384 / 2,45). t_sf: 64→128 +15,8 %, 128→256 **+18,2 %** – **keine Konvergenz erkennbar**, die Änderung wächst sogar.
 - Zwischenbild (vorläufig, 5 von 7): 0,5 und 1 cm⁻³ konvergieren (+11 % → +3 %), 0,1 nicht monoton (±3 %), 10 und 100 cm⁻³ nicht konvergiert (+18 → +12 %, +16 → +18 %). Hypothese (ungeprüft): Bei hohen Dichten ist die Kühlzone hinter dem Schock im Verhältnis zu Δx = R_sf/64 schlechter aufgelöst, oder die Einbringung (Radius R_sf/8, vor Schalenbildung im Verhältnis zur Kühlzeit) beeinflusst den Zeitpunkt. In der Endauswertung prüfen.
 - Läuft noch: 5 (77 %), 50 (42 %).
+
+## 2026-12-09 – 256³-Gitterstudie abgeschlossen (alle 7 Dichten) (Claude)
+
+- n_H = 50 cm⁻³ (`compgpu8` GPU 5) `complete` 22:32:29 MEZ, n_H = 5 cm⁻³ (`compgpu9` GPU 0) `complete` 22:32:51 MEZ; beide Returncode 0, Rand ungestört, Schalenbildung `measured`. Damit alle 7 256³-Fälle fertig, keine Runner mehr aktiv.
+- **Vergleich t_sf [kyr] 64³ / 128³ / 256³ (Änderung 64→128, 128→256) und R_sf [pc]:**
+  - 0,1: 97,63 / 100,86 / 97,58 (+3,3 %, −3,3 %); R 52,01 / 50,16 / 49,23
+  - 0,5: 34,94 / 38,95 / 40,26 (+11,5 %, +3,4 %); R 24,57 / 24,57 / 25,04
+  - 1: 23,87 / 26,60 / 27,50 (+11,4 %, +3,4 %); R 18,36 / 18,36 / 18,72
+  - 5: 8,33 / 10,22 / 10,97 (+22,7 %, +7,3 %); R 8,62 / 9,34 / 9,34
+  - 10: 5,69 / 6,72 / 7,49 (+18,1 %, +11,5 %); R 6,44 / 6,71 / 6,98
+  - 50: 2,03 / 2,45 / 2,88 (+21,0 %, +17,4 %); R 3,28 / 3,28 / 3,48
+  - 100: 1,38 / 1,60 / 1,89 (+15,7 %, +18,2 %); R 2,45 / 2,45 / 2,55
+- **Vorsichtige Interpretation:** t_sf konvergiert bei 0,5–5 cm⁻³ (Änderung 128→256 ≤ 7 %), bei 10–100 cm⁻³ nicht (12–18 %, bei 50/100 kaum kleiner als 64→128). Bei 0,1 schwankt t_sf um ±3 % ohne Trend. Obwohl Δx/R_sf bei allen Dichten gleich ist, hängt die Konvergenz also von der Dichte ab → die Auflösungsanforderung ist nicht allein über R_sf skalierbar (Hypothese: Kühllänge hinter dem Schock gegen Δx). R_sf ändert sich 128→256 um ≤ 6 % (meist ≈ 1 Zelle bei 128³). Endauswertung (Konvergenz, R(t) gegen Sedov-Taylor) folgt wie vereinbart.

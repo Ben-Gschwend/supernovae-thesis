@@ -44,7 +44,7 @@
       "input": "nh5_schure_medium.npz",
       "output": "nh5_schure_supernova.npz",
       "log": "nh5_schure.log",
-      "status": "running",
+      "status": "complete",
       "command": [
         "/export/home/bgschwen/micromamba/envs/pde/bin/python",
         "-u",
@@ -72,7 +72,22 @@
       ],
       "host": "compgpu9",
       "cuda_visible_devices": 0,
-      "start_utc": "2026-12-09T18:52:33.138293+00:00"
+      "start_utc": "2026-12-09T18:52:33.138293+00:00",
+      "finish_utc": "2026-12-09T21:32:51.753002+00:00",
+      "returncode": 0,
+      "shell_formation": {
+        "bracket_kyr": [
+          10.59141676844557,
+          11.34883527652899
+        ],
+        "hot_mass_msun": 619.3536526818118,
+        "radius_pc": 9.340377026394334,
+        "snapshot_index": 29,
+        "status": "measured",
+        "time_kyr": 10.97173915240642
+      },
+      "box_boundary_disturbed": false,
+      "diagnostic": "Supernova-Metadaten, Schnitte und Zeiten bestanden die Prüfung."
     }
   ]
 }
