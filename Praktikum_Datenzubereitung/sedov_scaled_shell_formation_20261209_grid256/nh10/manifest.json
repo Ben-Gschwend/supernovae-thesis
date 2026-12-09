@@ -1,0 +1,50 @@
+{
+  "solver": "FD_RIEMANN_IDEAL_GAS",
+  "original_source_sha256": {
+    "fd_riemann_rerun_overlay/Praktikum_Datenzubereitung/supernovae_turbolenz.py": "1fa89b3bce0321b640883d6ee84d29e43bda833598acec1734fda96b6dc8f8b2",
+    "astronomix-fd-riemann/astronomix/time_stepping/time_integration.py": "c65686a31588d76aca4e53600f3efcb25514a66c85208eb3a3414eec33632679"
+  },
+  "diagnostic_script_sha256": "f05d9529f6fd4008ebe4bae7b82abdd9e7895fb9e994d042aeb9639e10bf98b3",
+  "num_cells": [
+    256,
+    256,
+    256
+  ],
+  "box_to_shell_radius": 4.0,
+  "end_time_factor": 1.5,
+  "injection_rule": {
+    "explosion_radius_cells": 8.0,
+    "smoothing_cells": 4.0,
+    "pc_cap": null
+  },
+  "reference_manifest": null,
+  "analytic_reference": "Kim & Ostriker (2015), Gl. 7–8, https://arxiv.org/abs/1410.1537",
+  "allow_boundary_contact": false,
+  "cfl": 0.1,
+  "num_snapshots": 72,
+  "explosion_energy_erg": 1e+51,
+  "max_parallel": 7,
+  "runs": [
+    {
+      "hydrogen_number_density_cm3": 10.0,
+      "reference_shell_radius_pc": 8.592280356844684,
+      "reference_shell_time_kyr": 12.400884897563596,
+      "box_size_pc": 34.36912142737874,
+      "cell_width_pc": 0.1342543805756982,
+      "duration_kyr": 18.601327346345393,
+      "duration_code": 0.006437027011579672,
+      "sedov_radius_at_end_pc": 10.12241124110159,
+      "explosion_radius_pc": 1.0740350446055855,
+      "explosion_radius_code": 0.03125,
+      "smoothing_pc": 0.5370175223027928,
+      "smoothing_cells": 4.0,
+      "injection_cells": 8.0,
+      "id": "nh10_schure",
+      "cooling": true,
+      "input": "nh10_schure_medium.npz",
+      "output": "nh10_schure_supernova.npz",
+      "log": "nh10_schure.log",
+      "status": "prepared"
+    }
+  ]
+}

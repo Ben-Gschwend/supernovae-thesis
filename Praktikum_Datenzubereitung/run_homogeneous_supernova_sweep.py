@@ -306,7 +306,7 @@ def _validate_result(result: Path, duration: float) -> tuple[bool, str]:
     return True, diagnostic
 
 
-def run(output_dir: Path, max_parallel: int | None = None) -> int:
+def run(output_dir: Path, max_parallel: int | None = None, wait_for_gpu: bool = False) -> int:
     path = output_dir / "manifest.json"
     with (output_dir / ".batch.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -322,11 +322,12 @@ def run(output_dir: Path, max_parallel: int | None = None) -> int:
             if parallel < 1:
                 raise ValueError("--max-parallel muss positiv sein.")
             for start in range(0, len(cases), parallel):
-                _run_cases(cases[start:start + parallel], output_dir, path, manifest)
+                _run_cases(cases[start:start + parallel], output_dir, path, manifest, wait_for_gpu)
     return int(any(case["status"] != "complete" for case in manifest["runs"]))
 
 
-def _run_cases(cases: list[dict], output_dir: Path, path: Path, manifest: dict) -> None:
+def _run_cases(cases: list[dict], output_dir: Path, path: Path, manifest: dict,
+               wait_for_gpu: bool = False) -> None:
     from autocvd import autocvd
 
     for case in cases:
@@ -334,7 +335,12 @@ def _run_cases(cases: list[dict], output_dir: Path, path: Path, manifest: dict) 
             raise FileNotFoundError(case["input"])
         if any((output_dir / case[key]).exists() for key in ("output", "log")):
             raise FileExistsError(f"Vorhandene Ausgaben für {case['id']}")
-    gpus = autocvd(num_gpus=len(cases), timeout=5, interval=1, set_env=False)
+    if wait_for_gpu:
+        # Unbegrenzt warten, bis genügend GPUs ohne jeden Compute-Prozess frei sind.
+        print(f"Warte auf {len(cases)} freie GPU(s) auf {socket.gethostname()} …", flush=True)
+        gpus = autocvd(num_gpus=len(cases), timeout=None, interval=30, set_env=False, progress=False)
+    else:
+        gpus = autocvd(num_gpus=len(cases), timeout=5, interval=1, set_env=False)
     if len(set(gpus)) != len(cases):
         raise RuntimeError(f"autocvd lieferte {gpus}, erwartet sind {len(cases)} verschiedene GPUs.")
     with ThreadPoolExecutor(max_workers=len(cases)) as pool:
@@ -412,6 +418,8 @@ def main() -> int:
     start = subcommands.add_parser("run", help="Starte jeden vorbereiteten Fall auf einer freien GPU.")
     start.add_argument("output_dir", type=Path)
     start.add_argument("--max-parallel", type=int)
+    start.add_argument("--wait-for-gpu", action="store_true",
+                       help="Unbegrenzt warten, bis autocvd eine völlig freie GPU findet (Standard: 5 s).")
     args = parser.parse_args()
     output_dir = args.output_dir.resolve()
     if args.action == "prepare":
@@ -423,7 +431,7 @@ def main() -> int:
                        args.injection_cells, args.smoothing_cells, args.allow_boundary_contact,
                        args.late_fit_parameters, args.num_snapshots)
         return 0
-    return run(output_dir, args.max_parallel)
+    return run(output_dir, args.max_parallel, args.wait_for_gpu)
 
 
 if __name__ == "__main__":

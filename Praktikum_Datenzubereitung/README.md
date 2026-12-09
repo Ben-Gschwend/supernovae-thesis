@@ -389,6 +389,24 @@ Mindestabstand von einer Zellbreite.
   --end-time-factor 2.5
 ```
 
+**Gitterstudie 64³ / 128³ / 256³ (09.12.2026).** Einbringung und Glättung
+bleiben in pc konstant (64³: 2/1, 128³: 4/2, 256³: 8/4 Zellen), Endzeit
+1,5 `t_sf`, Snapshot-Abstand `t_sf/48`. 256³ braucht mehr als 12 GB und läuft
+nur auf A100/H100/H200. Auf geteilten Knoten wartet der Runner mit
+`--wait-for-gpu` unbegrenzt, bis `autocvd` eine GPU ohne jeden Prozess
+findet. Je Dichte ein eigener Ordner, damit nicht mehrere Knoten dasselbe
+Manifest schreiben. Start auf einem entfernten Knoten (Beispiel):
+
+```bash
+B=Praktikum_Datenzubereitung/sedov_scaled_shell_formation_20261209_grid256
+ssh -n compgpu9 "cd /export/home/bgschwen/supernovae-thesis && setsid -f \
+  /export/home/bgschwen/micromamba/envs/pde/bin/python -u \
+  -m Praktikum_Datenzubereitung.run_homogeneous_supernova_sweep run $B/nh1 \
+  --wait-for-gpu > $B/nh1/batch_runner.log 2>&1 < /dev/null"
+```
+
+`compgpu13` ist bis 11.12.2026 reserviert.
+
 **Schalenbildung gegen die Dichte (09.12.2026).**
 `plot_shell_formation_vs_density` trägt den gemessenen Schalenbildungsradius
 (durchgezogener Fit) und den adiabatischen Sedov–Taylor-Radius zum selben
