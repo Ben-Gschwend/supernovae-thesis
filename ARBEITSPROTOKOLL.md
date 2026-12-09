@@ -2844,3 +2844,9 @@ Dieses Protokoll dokumentiert den wesentlichen Arbeitsverlauf des Praktikums und
 - n_H = 0,1 cm⁻³ auf `compgpu9` GPU 6 (A100) um 19:33:36 MEZ übernommen (`.claim`). Der zweite Warteprozess für 0,1 auf `compgpu7` wurde beendet.
 - Nachgereiht: 5 cm⁻³ zusätzlich auf `compgpu9` (wartet nun auf compgpu8, compgpu9, compgpu10); 10 cm⁻³ zusätzlich auf `compgpu7` (wartet nun auf compgpu7 und compgpu11).
 - Läuft: 1 (compgpu9 GPU 5), 0,5 (compgpu8 GPU 2), 0,1 (compgpu9 GPU 6). Wartend: 5, 10, 50 (compgpu12), 100 (compgpu14).
+
+## 2026-12-09 – 256³: vierter Lauf gestartet (Claude)
+
+- n_H = 5 cm⁻³ auf `compgpu9` GPU 0 (A100) um 19:52:33 MEZ übernommen (`.claim`). Wartende für 5 auf `compgpu8` und `compgpu10` beendet.
+- Nachgereiht: 10 auf `compgpu9` (wartet nun auf compgpu7, 9, 11); 50 auf `compgpu8` (wartet auf compgpu8, 12); 100 auf `compgpu10` (wartet auf compgpu10, 14).
+- Fortschritt 19:53 MEZ: 0,5 → 26 %, 1 → 24,5 %, 0,1 → 14,5 % (≈ 30 min je 25 % → grob 2 h pro Lauf auf A100; Schätzung).
