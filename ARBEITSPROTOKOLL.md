@@ -2707,3 +2707,11 @@ Dieses Protokoll dokumentiert den wesentlichen Arbeitsverlauf des Praktikums und
 - **Ziel (Nutzer):** Der Plot am letzten Zeitschritt des kombinierten Punkte-Fit-GIFs als PDF.
 - **Änderung `fit_shock_radii.py`:** Neue Option `--final-pdf-only` speichert nur das letzte Animationsbild (`t = max_time`, identisch mit dem letzten GIF-Frame) als Vektor-PDF; im Normalmodus wird das PDF zusätzlich zu GIF/PNG/JSON geschrieben. Ein Namensfehler (PDF erhielt das Suffix `_1`, weil der Name vom bereits vorhandenen GIF abgeleitet wurde) wurde behoben und die betroffene, gerade erzeugte Datei umbenannt.
 - **Ergebnis:** `Praktikum_Datenzubereitung/sedov_scaled_shell_formation_20261209_2p5x_inj4cells/sedov_shock_radii_points_fit_2p5x_with_inj4cells.pdf` (40 KB, t = 390,3 kyr; gleiche Daten und Fits wie das GIF). CPU, keine GPU.
+
+## 2026-12-09 – Fitkurven bis 2 Myr extrapoliert (Claude)
+
+- **Ziel (Nutzer):** Zusätzlicher Plot, in dem die Fitkurven des kombinierten 2,5-`t_sf`-Datensatzes (4-Zellen-Einbringung) bis t = 2 Myr weiterlaufen.
+- **Änderung `fit_shock_radii.py`:** Option `--extrapolate-to-kyr`; die Fitkurve ist im Datenbereich durchgezogen, danach gepunktet („Fit extrapoliert (ohne Daten)“). Achsen und Sedov–Taylor-Referenzen reichen bis zur Extrapolationszeit. Kombinierbar mit `--final-pdf-only`.
+- **Ergebnis:** `Praktikum_Datenzubereitung/sedov_scaled_shell_formation_20261209_2p5x_inj4cells/sedov_shock_radii_points_fit_2p5x_with_inj4cells_extrap2Myr.pdf` (CPU, keine GPU). Gleiche Fitparameter wie im GIF.
+- **Extrapolierte Werte bei 2 Myr (0,1 / 0,5 / 1 / 5 / 10 / 50 / 100 cm⁻³):** 109,9 / 70,2 / 57,8 / 36,8 / 30,5 / 19,6 / 16,1 pc. Datenende 390 / 161 / 110 / 45 / 31 / 12,8 / 8,7 kyr, die Extrapolation reicht also um den Faktor 5 / 12 / 18 / 44 / 65 / 156 / 229 über die Daten hinaus.
+- **Wichtige Einschränkung:** Die Extrapolation setzt voraus, dass die späte Steigung (≈ 0,26) bis 2 Myr gilt. Physikalisch ist ein Übergang zum impulserhaltenden Schneepflug (R ∝ t^(1/4)) und anschließend ein Abbremsen bis zur Schallgeschwindigkeit der Umgebung (Stallradius) zu erwarten; außerdem liegt die Box bei den meisten Dichten deutlich unter den extrapolierten Radien (Boxhalbe = 2 R_sf). Die Kurven sind daher keine Vorhersage des Stallradius, sondern eine Visualisierung des Fitverhaltens; für hohe Dichten besonders unsicher.

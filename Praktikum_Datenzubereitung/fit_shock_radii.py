@@ -87,6 +87,8 @@ def main() -> None:
                         help="GIF-Pfad (Standard: <letzter data-dir>/sedov_shock_radii_points_fit.gif).")
     parser.add_argument("--min-radius-cells", type=float, default=6.0)
     parser.add_argument("--smoothness", type=float, default=5.0)
+    parser.add_argument("--extrapolate-to-kyr", type=float,
+                        help="Fitkurven über das Datenende hinaus bis zu dieser Zeit verlängern (gepunktet).")
     parser.add_argument("--final-pdf-only", action="store_true",
                         help="Nur das letzte Bild der Animation als Vektor-PDF speichern (kein GIF/PNG/JSON).")
     args = parser.parse_args()
@@ -139,11 +141,16 @@ def main() -> None:
     fig, ax = plt.subplots(figsize=(10, 6))
     colors = plt.get_cmap("tab10").colors
     max_time = max(run["time"][-1] for run in runs)
+    if args.extrapolate_to_kyr:
+        if args.extrapolate_to_kyr <= max_time:
+            raise ValueError("--extrapolate-to-kyr muss nach dem letzten Datenpunkt liegen.")
+        max_time = args.extrapolate_to_kyr
     beta = sedov_energy_constant(gamma=5.0 / 3.0)
-    points, fits, markers = [], [], []
+    points, fits, extrapolations, markers = [], [], [], []
     for i, run in enumerate(runs):
         points.append(ax.plot([], [], "o", color=colors[i], ms=3, label=run["label"])[0])
         fits.append(ax.plot([], [], "-", color=colors[i], lw=1.5)[0])
+        extrapolations.append(ax.plot([], [], ":", color=colors[i], lw=1.5)[0])
         markers.append(ax.plot([], [], "D", color=colors[i], mec="k", ms=6)[0])
         rho0 = 1.4 * HYDROGEN_MASS_G * run["density"]
         t_kyr = np.linspace(0.0, max_time, 240)
@@ -153,30 +160,46 @@ def main() -> None:
     ax.plot([], [], "k-", lw=1.5, label=(
         "Fit: $R(t) = A\\,(t/t_b)^{a_1}\\,[1 + (t/t_b)^{s}]^{(a_2 - a_1)/s}$, "
         f"$s = {args.smoothness:g}$"))
+    if args.extrapolate_to_kyr:
+        ax.plot([], [], "k:", lw=1.5, label="Fit extrapoliert (ohne Daten)")
     ax.plot([], [], "kD", ms=6, label="gemessene Schalenbildung")
+
+    def fit_curve(run, t):
+        f = run["fit"]
+        return broken_power_law(t, f["amplitude_pc"], f["t_break_kyr"], f["slope_early"], f["slope_late"],
+                                f["smoothness_fixed"])
+
     radii = np.concatenate([run["radius"] for run in runs])
-    ax.set(xlim=(0, max_time), ylim=(0, 1.05 * np.nanmax(radii)),
-           xlabel="Zeit seit Explosion (kyr)", ylabel="Schockradius (pc)",
-           title="Schockradius je Snapshot (Punkte) mit Fit")
+    top = np.nanmax(radii)
+    if args.extrapolate_to_kyr:
+        top = max(top, max(fit_curve(run, max_time) for run in runs))
+    title = "Schockradius je Snapshot (Punkte) mit Fit"
+    if args.extrapolate_to_kyr:
+        title += f", extrapoliert bis {max_time:g} kyr"
+    ax.set(xlim=(0, max_time), ylim=(0, 1.05 * top),
+           xlabel="Zeit seit Explosion (kyr)", ylabel="Schockradius (pc)", title=title)
     ax.grid(True, alpha=0.25)
     ax.legend(fontsize=7, ncol=2, loc="lower right")
     stamp = ax.text(0.02, 0.97, "", transform=ax.transAxes, va="top")
 
     def update(now):
-        for run, pts, line, marker in zip(runs, points, fits, markers, strict=True):
+        for run, pts, line, extra, marker in zip(runs, points, fits, extrapolations, markers, strict=True):
             end = np.searchsorted(run["time"], now, side="right")
             pts.set_data(run["time"][:end], run["radius"][:end])
             f = run["fit"]
             t_curve = np.linspace(f["fit_time_range_kyr"][0], min(now, run["time"][-1]), 200)
             visible = now >= f["fit_time_range_kyr"][0]
-            line.set_data(t_curve if visible else [], broken_power_law(
-                t_curve, f["amplitude_pc"], f["t_break_kyr"], f["slope_early"], f["slope_late"],
-                f["smoothness_fixed"]) if visible else [])
+            line.set_data(t_curve if visible else [], fit_curve(run, t_curve) if visible else [])
+            if args.extrapolate_to_kyr and now > run["time"][-1]:
+                t_extra = np.linspace(run["time"][-1], now, 200)
+                extra.set_data(t_extra, fit_curve(run, t_extra))
+            else:
+                extra.set_data([], [])
             shell = run["shell"]
             marker.set_data(*(([shell["time_kyr"]], [shell["radius_pc"]]) if shell and shell["time_kyr"] <= now
                               else ([], [])))
         stamp.set_text(f"t = {now:.1f} kyr")
-        return [*points, *fits, *markers, stamp]
+        return [*points, *fits, *extrapolations, *markers, stamp]
 
     if args.final_pdf_only:
         update(max_time)  # entspricht dem letzten GIF-Bild (frames enden bei max_time)
