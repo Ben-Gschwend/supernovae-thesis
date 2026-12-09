@@ -390,9 +390,10 @@ Mindestabstand von einer Zellbreite.
 ```
 
 **Schalenbildung gegen die Dichte (09.12.2026).**
-`plot_shell_formation_vs_density` trägt den adiabatischen Sedov–Taylor-Radius
-zum gemessenen Schalenbildungszeitpunkt, `R_ST(t_sf)`, gegen n_H auf (links
-log-log, rechts linear) und fittet ein Potenzgesetz. Ergebnis für den
+`plot_shell_formation_vs_density` trägt den gemessenen Schalenbildungsradius
+(durchgezogener Fit) und den adiabatischen Sedov–Taylor-Radius zum selben
+Zeitpunkt, `R_ST(t_sf)` (gestrichelter Fit), gegen n_H auf (links log-log,
+rechts linear). Ergebnis für den
 einheitlichen 4-Zellen-Datensatz: `R_ST(t_sf) ≈ 18,3 pc · n^−0,439`; der
 gemessene Schockradius bei `t_sf` weicht davon um höchstens 2,3 % ab.
 

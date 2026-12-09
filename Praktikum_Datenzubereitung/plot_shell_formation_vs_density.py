@@ -1,4 +1,4 @@
-"""Sedov–Taylor-Radius zum gemessenen Schalenbildungszeitpunkt gegen die Dichte.
+"""Gemessener Schalenbildungsradius und Sedov–Taylor-Radius bei t_sf gegen die Dichte.
 
 Für jeden abgeschlossenen Cooling-Fall wird die im Manifest gespeicherte
 Schalenbildungszeit ``t_sf`` (Maximum der Heißgasmasse, T > 2·10⁴ K) gelesen
@@ -6,12 +6,12 @@ und der adiabatische Sedov–Taylor-Radius zu genau diesem Zeitpunkt berechnet:
 
     R_ST(t_sf) = β (E t_sf² / ρ₀)^(1/5),   ρ₀ = 1,4 m_H n_H,  γ = 5/3.
 
-Diese Werte werden gegen n_H aufgetragen (links log-log, rechts linear), und
-an sie wird ein Potenzgesetz ``R = R_1 (n_H / 1 cm⁻³)^b`` (gewichtet, log-log)
-gefittet. Fehlerbalken aus der Zeitunsicherheit (halber Snapshot-Abstand aus
-``bracket_kyr``): ΔR/R = 0,4 Δt/t. Der gemessene Schockradius zur selben Zeit
-wird nur in der Parameterdatei mitgespeichert (Verhältnis zu R_ST), nicht
-geplottet. Mehrere ``--data-dir`` sind möglich; ein später genannter Ordner
+Beide Größen werden gegen n_H aufgetragen (links log-log, rechts linear):
+der gemessene Schockradius bei t_sf (gefüllte Punkte, Fit durchgezogen) und
+R_ST(t_sf) (offene Punkte, Fit gestrichelt). An beide wird je ein Potenzgesetz
+``R = R_1 (n_H / 1 cm⁻³)^b`` (gewichtet, log-log) gefittet. Fehlerbalken:
+gemessen Δx/2 (Rundung auf Zellkanten), Sedov–Taylor ΔR/R = 0,4 Δt/t mit dem
+halben Snapshot-Abstand aus ``bracket_kyr``. Mehrere ``--data-dir`` sind möglich; ein später genannter Ordner
 ersetzt Fälle gleicher Dichte. Nur vorhandene Daten werden gelesen (CPU).
 """
 
@@ -99,24 +99,35 @@ def main() -> None:
                      "sedov_radius_at_shell_formation_pc": r_st,
                      "sedov_radius_err_pc": 0.4 * r_st * time_err / shell["time_kyr"],
                      "measured_shock_radius_pc": shell["radius_pc"],
+                     "measured_shock_radius_err_pc": 0.5 * case["cell_width_pc"],
                      "measured_to_sedov_ratio": shell["radius_pc"] / r_st,
                      "cell_width_pc": case["cell_width_pc"], "explosion_radius_cells": case.get("injection_cells")})
     density = np.array([r["hydrogen_number_density_cm3"] for r in rows])
-    radius = np.array([r["sedov_radius_at_shell_formation_pc"] for r in rows])
-    radius_err = np.array([r["sedov_radius_err_pc"] for r in rows])
-    fit = power_law_fit(density, radius, radius_err)
+    series = {
+        "measured": {"values": np.array([r["measured_shock_radius_pc"] for r in rows]),
+                     "errors": np.array([r["measured_shock_radius_err_pc"] for r in rows]),
+                     "label": "gemessene Schalenbildung", "symbol": "R_{sf}",
+                     "marker": "o", "color": "C0", "face": "C0", "ls": "-", "lw": 1.8},
+        "sedov": {"values": np.array([r["sedov_radius_at_shell_formation_pc"] for r in rows]),
+                  "errors": np.array([r["sedov_radius_err_pc"] for r in rows]),
+                  "label": "Sedov–Taylor-Radius bei $t_{sf}$", "symbol": "R_{ST}",
+                  "marker": "s", "color": "C1", "face": "white", "ls": "--", "lw": 1.8},
+    }
+    fits = {key: power_law_fit(density, item["values"], item["errors"]) for key, item in series.items()}
+    radius_max = max(item["values"].max() for item in series.values())
 
     fig, axes = plt.subplots(1, 2, figsize=(12, 5))
     for ax, logarithmic in ((axes[0], True), (axes[1], False)):
         n_line = (np.geomspace(density.min() / 1.5, density.max() * 1.5, 300) if logarithmic
                   else np.linspace(0.8 * density.min(), 1.05 * density.max(), 600))
-        ax.errorbar(density, radius, yerr=radius_err, fmt="o", color="C0", ms=6, capsize=3,
-                    label="Sedov–Taylor-Radius bei $t_{sf}$", zorder=3)
-        ax.plot(n_line, fit["prefactor"] * n_line ** fit["exponent"], "-", color="C0",
-                label=(f"Fit: $R = {fit['prefactor']:.3g}\\,\\mathrm{{pc}}\\;n^{{{fit['exponent']:.3f}"
-                       f"\\pm{fit['exponent_err']:.3f}}}$"))
-        ax.set(xlabel="Wasserstoffdichte $n_H$ (cm$^{-3}$)",
-               ylabel="Sedov–Taylor-Radius bei $t_{sf}$ (pc)")
+        for key, item in series.items():
+            fit = fits[key]
+            ax.errorbar(density, item["values"], yerr=item["errors"], fmt=item["marker"], color=item["color"],
+                        mfc=item["face"], ms=6, capsize=3, label=item["label"], zorder=3)
+            ax.plot(n_line, fit["prefactor"] * n_line ** fit["exponent"], item["ls"], color=item["color"], lw=item["lw"],
+                    label=(f"Fit: ${item['symbol']} = {fit['prefactor']:.3g}\\,\\mathrm{{pc}}\\;"
+                           f"n^{{{fit['exponent']:.3f}\\pm{fit['exponent_err']:.3f}}}$"))
+        ax.set(xlabel="Wasserstoffdichte $n_H$ (cm$^{-3}$)", ylabel="Radius bei Schalenbildung (pc)")
         if logarithmic:
             ax.set(xscale="log", yscale="log", title="doppelt logarithmisch")
             ax.xaxis.set_major_formatter(FormatStrFormatter("%g"))
@@ -127,11 +138,11 @@ def main() -> None:
                 lambda v, _: f"{v:g}" if round(v / 10 ** np.floor(np.log10(v)), 6) in (2, 3, 5) else ""))
             ax.tick_params(which="minor", labelsize=7)
         else:
-            ax.set(xlim=(-0.02 * density.max(), 1.05 * density.max()), ylim=(0, 1.15 * radius.max()),
+            ax.set(xlim=(-0.02 * density.max(), 1.05 * density.max()), ylim=(0, 1.15 * radius_max),
                    title="lineare Achsen")
         ax.grid(True, which="both", alpha=0.25)
         ax.legend(fontsize=8)
-    fig.suptitle("Sedov–Taylor-Radius zum gemessenen Schalenbildungszeitpunkt gegen die Dichte "
+    fig.suptitle("Schalenbildungsradius gegen die Dichte: gemessen und Sedov–Taylor bei $t_{sf}$ "
                  "(10⁵¹ erg, γ = 5/3)")
     fig.tight_layout()
 
@@ -146,14 +157,15 @@ def main() -> None:
         "quantity": "R_ST(t_sf) = beta (E t_sf^2 / rho0)^(1/5), rho0 = 1.4 m_H n_H, gamma = 5/3",
         "sedov_beta": beta, "explosion_energy_erg": energy_erg,
         "model": "R = R_1 (n_H / 1 cm^-3)^b, gewichteter Fit in log-log",
-        "fit": fit, "points": rows}, indent=2, ensure_ascii=False) + "\n")
+        "fits": fits, "points": rows}, indent=2, ensure_ascii=False) + "\n")
     print("n_H | t_sf [kyr] | R_ST(t_sf) [pc] | gemessen [pc] | gemessen/R_ST")
     for r in rows:
         print(f"{r['hydrogen_number_density_cm3']:g} | {r['shell_formation_time_kyr']:.4g} | "
               f"{r['sedov_radius_at_shell_formation_pc']:.4g} ± {r['sedov_radius_err_pc']:.2g} | "
               f"{r['measured_shock_radius_pc']:.4g} | {r['measured_to_sedov_ratio']:.3f}")
-    print(f"Fit: {fit['prefactor']:.4g} ± {fit['prefactor_err']:.2g} pc · n^({fit['exponent']:.4f} ± "
-          f"{fit['exponent_err']:.4f}), chi2_red = {fit['reduced_chi2']:.2f}")
+    for key, fit in fits.items():
+        print(f"Fit {key}: {fit['prefactor']:.4g} ± {fit['prefactor_err']:.2g} pc · n^({fit['exponent']:.4f} ± "
+              f"{fit['exponent_err']:.4f}), chi2_red = {fit['reduced_chi2']:.2f}")
     print(f"Gespeichert: {pdf}, {png}, {table}")
 
 

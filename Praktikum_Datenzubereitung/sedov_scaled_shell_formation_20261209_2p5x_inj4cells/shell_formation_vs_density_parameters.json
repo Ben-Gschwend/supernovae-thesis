@@ -7,12 +7,21 @@
   "sedov_beta": 1.151142521245719,
   "explosion_energy_erg": 1e+51,
   "model": "R = R_1 (n_H / 1 cm^-3)^b, gewichteter Fit in log-log",
-  "fit": {
-    "prefactor": 18.340433899957823,
-    "prefactor_err": 0.08109232163787763,
-    "exponent": -0.4391247692935082,
-    "exponent_err": 0.0018347215847442353,
-    "reduced_chi2": 2.1704322922097523
+  "fits": {
+    "measured": {
+      "prefactor": 18.36369835207426,
+      "prefactor_err": 0.15278841622049438,
+      "exponent": -0.43693301555101005,
+      "exponent_err": 0.0032192568381827057,
+      "reduced_chi2": 0.5667981521937704
+    },
+    "sedov": {
+      "prefactor": 18.340433899957823,
+      "prefactor_err": 0.08109232163787763,
+      "exponent": -0.4391247692935082,
+      "exponent_err": 0.0018347215847442353,
+      "reduced_chi2": 2.1704322922097523
+    }
   },
   "points": [
     {
@@ -24,6 +33,7 @@
       "sedov_radius_at_shell_formation_pc": 49.998381772918854,
       "sedov_radius_err_pc": 0.3237816716799024,
       "measured_shock_radius_pc": 50.155922770455064,
+      "measured_shock_radius_err_pc": 0.9288133846380567,
       "measured_to_sedov_ratio": 1.0031509219288681,
       "cell_width_pc": 1.8576267692761135,
       "explosion_radius_cells": 4.0
@@ -37,6 +47,7 @@
       "sedov_radius_at_shell_formation_pc": 24.76790073262657,
       "sedov_radius_err_pc": 0.1703681368799535,
       "measured_shock_radius_pc": 24.567694724759985,
+      "measured_shock_radius_err_pc": 0.47245566778384585,
       "measured_to_sedov_ratio": 0.9919167147015067,
       "cell_width_pc": 0.9449113355676917,
       "explosion_radius_cells": 4.0
@@ -50,6 +61,7 @@
       "sedov_radius_at_shell_formation_pc": 18.50919253002233,
       "sedov_radius_err_pc": 0.1273404197186365,
       "measured_shock_radius_pc": 18.3625,
+      "measured_shock_radius_err_pc": 0.353125,
       "measured_to_sedov_ratio": 0.992074612126683,
       "cell_width_pc": 0.70625,
       "explosion_radius_cells": null
@@ -63,6 +75,7 @@
       "sedov_radius_at_shell_formation_pc": 9.15102146677266,
       "sedov_radius_err_pc": 0.0683264887358821,
       "measured_shock_radius_pc": 9.340377026394334,
+      "measured_shock_radius_err_pc": 0.17962263512296797,
       "measured_to_sedov_ratio": 1.02069228668179,
       "cell_width_pc": 0.35924527024593594,
       "explosion_radius_cells": null
@@ -76,6 +89,7 @@
       "sedov_radius_at_shell_formation_pc": 6.736144851030083,
       "sedov_radius_err_pc": 0.05179345871771221,
       "measured_shock_radius_pc": 6.7127190287849094,
+      "measured_shock_radius_err_pc": 0.1342543805756982,
       "measured_to_sedov_ratio": 0.9965223695803407,
       "cell_width_pc": 0.2685087611513964,
       "explosion_radius_cells": null
@@ -89,6 +103,7 @@
       "sedov_radius_at_shell_formation_pc": 3.2621439888871206,
       "sedov_radius_err_pc": 0.028382358965052937,
       "measured_shock_radius_pc": 3.2779498182196622,
+      "measured_shock_radius_err_pc": 0.06829062121290963,
       "measured_to_sedov_ratio": 1.0048452273677637,
       "cell_width_pc": 0.13658124242581926,
       "explosion_radius_cells": null
@@ -102,6 +117,7 @@
       "sedov_radius_at_shell_formation_pc": 2.395172892063327,
       "sedov_radius_err_pc": 0.021668284116465954,
       "measured_shock_radius_pc": 2.450020411414348,
+      "measured_shock_radius_err_pc": 0.05104209190446558,
       "measured_to_sedov_ratio": 1.0228991900888509,
       "cell_width_pc": 0.10208418380893115,
       "explosion_radius_cells": null
