@@ -55,7 +55,7 @@
       "input": "nh0p1_schure_medium.npz",
       "output": "nh0p1_schure_supernova.npz",
       "log": "nh0p1_schure.log",
-      "status": "running",
+      "status": "aborted",
       "command": [
         "/export/home/bgschwen/micromamba/envs/pde/bin/python",
         "-u",
@@ -83,7 +83,9 @@
       ],
       "host": "compgpu1",
       "cuda_visible_devices": 3,
-      "start_utc": "2026-12-09T17:01:14.110933+00:00"
+      "start_utc": "2026-12-09T17:01:14.110933+00:00",
+      "finish_utc": "2026-12-09T17:52:15+00:00",
+      "diagnostic": "Auf Nutzerwunsch abgebrochen (Stallradius vorerst nicht benötigt; ersetzt durch Gitterstudie). Letzter Logstand: progress  15.0%  t = 0.0117176 / 0.0780898  dt = 5.208e-06. Keine Ausgabedatei."
     },
     {
       "hydrogen_number_density_cm3": 0.5,
@@ -115,7 +117,7 @@
       "input": "nh0p5_schure_medium.npz",
       "output": "nh0p5_schure_supernova.npz",
       "log": "nh0p5_schure.log",
-      "status": "running",
+      "status": "aborted",
       "command": [
         "/export/home/bgschwen/micromamba/envs/pde/bin/python",
         "-u",
@@ -143,7 +145,9 @@
       ],
       "host": "compgpu1",
       "cuda_visible_devices": 4,
-      "start_utc": "2026-12-09T17:01:14.118242+00:00"
+      "start_utc": "2026-12-09T17:01:14.118242+00:00",
+      "finish_utc": "2026-12-09T17:52:15+00:00",
+      "diagnostic": "Auf Nutzerwunsch abgebrochen (Stallradius vorerst nicht benötigt; ersetzt durch Gitterstudie). Letzter Logstand: progress  15.0%  t = 0.00950309 / 0.0633473  dt = 4.227e-06. Keine Ausgabedatei."
     },
     {
       "hydrogen_number_density_cm3": 1.0,
@@ -175,7 +179,7 @@
       "input": "nh1_schure_medium.npz",
       "output": "nh1_schure_supernova.npz",
       "log": "nh1_schure.log",
-      "status": "running",
+      "status": "aborted",
       "command": [
         "/export/home/bgschwen/micromamba/envs/pde/bin/python",
         "-u",
@@ -203,7 +207,9 @@
       ],
       "host": "compgpu1",
       "cuda_visible_devices": 5,
-      "start_utc": "2026-12-09T17:01:14.125167+00:00"
+      "start_utc": "2026-12-09T17:01:14.125167+00:00",
+      "finish_utc": "2026-12-09T17:52:15+00:00",
+      "diagnostic": "Auf Nutzerwunsch abgebrochen (Stallradius vorerst nicht benötigt; ersetzt durch Gitterstudie). Letzter Logstand: progress  15.0%  t = 0.00868616 / 0.0578887  dt = 3.849e-06. Keine Ausgabedatei."
     },
     {
       "hydrogen_number_density_cm3": 5.0,
@@ -235,7 +241,7 @@
       "input": "nh5_schure_medium.npz",
       "output": "nh5_schure_supernova.npz",
       "log": "nh5_schure.log",
-      "status": "running",
+      "status": "aborted",
       "command": [
         "/export/home/bgschwen/micromamba/envs/pde/bin/python",
         "-u",
@@ -263,7 +269,9 @@
       ],
       "host": "compgpu1",
       "cuda_visible_devices": 6,
-      "start_utc": "2026-12-09T17:01:14.131742+00:00"
+      "start_utc": "2026-12-09T17:01:14.131742+00:00",
+      "finish_utc": "2026-12-09T17:52:15+00:00",
+      "diagnostic": "Auf Nutzerwunsch abgebrochen (Stallradius vorerst nicht benötigt; ersetzt durch Gitterstudie). Letzter Logstand: progress  14.5%  t = 0.00681086 / 0.04696  dt = 3.031e-06. Keine Ausgabedatei."
     },
     {
       "hydrogen_number_density_cm3": 10.0,
@@ -295,7 +303,7 @@
       "input": "nh10_schure_medium.npz",
       "output": "nh10_schure_supernova.npz",
       "log": "nh10_schure.log",
-      "status": "running",
+      "status": "aborted",
       "command": [
         "/export/home/bgschwen/micromamba/envs/pde/bin/python",
         "-u",
@@ -323,7 +331,9 @@
       ],
       "host": "compgpu1",
       "cuda_visible_devices": 7,
-      "start_utc": "2026-12-09T17:01:14.138204+00:00"
+      "start_utc": "2026-12-09T17:01:14.138204+00:00",
+      "finish_utc": "2026-12-09T17:52:15+00:00",
+      "diagnostic": "Auf Nutzerwunsch abgebrochen (Stallradius vorerst nicht benötigt; ersetzt durch Gitterstudie). Letzter Logstand: progress  14.5%  t = 0.00622299 / 0.0429135  dt = 2.738e-06. Keine Ausgabedatei."
     },
     {
       "hydrogen_number_density_cm3": 50.0,
@@ -355,7 +365,7 @@
       "input": "nh50_schure_medium.npz",
       "output": "nh50_schure_supernova.npz",
       "log": "nh50_schure.log",
-      "status": "running",
+      "status": "aborted",
       "command": [
         "/export/home/bgschwen/micromamba/envs/pde/bin/python",
         "-u",
@@ -383,7 +393,9 @@
       ],
       "host": "compgpu1",
       "cuda_visible_devices": 8,
-      "start_utc": "2026-12-09T17:01:14.144093+00:00"
+      "start_utc": "2026-12-09T17:01:14.144093+00:00",
+      "finish_utc": "2026-12-09T17:52:15+00:00",
+      "diagnostic": "Auf Nutzerwunsch abgebrochen (Stallradius vorerst nicht benötigt; ersetzt durch Gitterstudie). Letzter Logstand: progress  14.5%  t = 0.00504922 / 0.0348119  dt = 2.137e-06. Keine Ausgabedatei."
     },
     {
       "hydrogen_number_density_cm3": 100.0,
@@ -415,7 +427,7 @@
       "input": "nh100_schure_medium.npz",
       "output": "nh100_schure_supernova.npz",
       "log": "nh100_schure.log",
-      "status": "running",
+      "status": "aborted",
       "command": [
         "/export/home/bgschwen/micromamba/envs/pde/bin/python",
         "-u",
@@ -443,7 +455,9 @@
       ],
       "host": "compgpu1",
       "cuda_visible_devices": 9,
-      "start_utc": "2026-12-09T17:01:14.151123+00:00"
+      "start_utc": "2026-12-09T17:01:14.151123+00:00",
+      "finish_utc": "2026-12-09T17:52:15+00:00",
+      "diagnostic": "Auf Nutzerwunsch abgebrochen (Stallradius vorerst nicht benötigt; ersetzt durch Gitterstudie). Letzter Logstand: progress  14.4%  t = 0.00456998 / 0.0318122  dt = 1.928e-06. Keine Ausgabedatei."
     }
   ]
 }
