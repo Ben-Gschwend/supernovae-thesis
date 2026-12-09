@@ -2882,3 +2882,8 @@ Dieses Protokoll dokumentiert den wesentlichen Arbeitsverlauf des Praktikums und
 - n_H = 0,1 cm⁻³ (`compgpu9` GPU 6) `complete` ≈ 20:44 MEZ (≈ 71 min), Rand ungestört. Vorläufig t_sf = 97,58 kyr, R_sf = 49,23 pc (128³ aus `..._2p5x_inj4cells`: 100,86 / 50,16; 64³: 97,63 / 52,01). **Anders als bei 0,5 und 1 cm⁻³ nicht monoton** (t_sf 64→128 +3,3 %, 128→256 −3,3 %); Ursache offen – in der Endauswertung prüfen (Snapshot-Abstand t_sf/48 ≈ 2 %, Heißgasmassen-Maximum ggf. flach).
 - Die frei gewordene GPU 6 übernahm sofort der Wartende für n_H = 100 cm⁻³ (Start 20:44:19 MEZ). Damit sind **alle sieben 256³-Fälle gestartet**. Übrige Wartende für 100 auf compgpu7, 8, 10, 11, 12, 14 beendet; auf keinem Knoten wartet mehr ein Runner (geprüft per `pgrep`).
 - Läuft: 5 (compgpu9 GPU 0), 10 (compgpu9 GPU 5), 50 (compgpu8 GPU 5), 100 (compgpu9 GPU 6). Fertig: 0,1, 0,5, 1. Erwartetes Ende grob 22:15–22:30 MEZ (Schätzung aus ≈ 70 min pro Lauf; 5 cm⁻³ läuft langsamer, ≈ 1 % / 3 min).
+
+## 2026-12-09 – 256³: 10 cm⁻³ abgeschlossen (Claude)
+
+- n_H = 10 cm⁻³ (`compgpu9` GPU 5) `complete` 21:48 MEZ (≈ 72 min), Rand ungestört. Vorläufig t_sf = 7,49 kyr, R_sf = 6,98 pc (128³: 6,72 / 6,71; 64³: 5,69 / 6,44). t_sf: 64→128 +18 %, 128→256 **+11,5 %** – hier deutlich schwächere Konvergenz als bei 0,5 und 1 cm⁻³ (je +3,4 %).
+- Korrektur zum vorigen Eintrag: Das dort genannte Ende 22:15–22:30 MEZ war zu früh geschätzt. Stand 21:48 MEZ: 5 → 69,5 %, 50 → 28,5 %, 100 → 79 %; Ende grob 22:15 (100), 22:30 (5) und ≈ 0:30 MEZ (50) (Hochrechnung).
