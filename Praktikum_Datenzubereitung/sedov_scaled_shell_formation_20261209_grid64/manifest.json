@@ -44,7 +44,7 @@
       "input": "nh0p1_schure_medium.npz",
       "output": "nh0p1_schure_supernova.npz",
       "log": "nh0p1_schure.log",
-      "status": "running",
+      "status": "complete",
       "command": [
         "/export/home/bgschwen/micromamba/envs/pde/bin/python",
         "-u",
@@ -72,7 +72,22 @@
       ],
       "host": "compgpu1",
       "cuda_visible_devices": 3,
-      "start_utc": "2026-12-09T17:52:52.525018+00:00"
+      "start_utc": "2026-12-09T17:52:52.525018+00:00",
+      "finish_utc": "2026-12-09T17:56:07.466060+00:00",
+      "returncode": 0,
+      "shell_formation": {
+        "bracket_kyr": [
+          94.41344515871762,
+          100.86866924696162
+        ],
+        "hot_mass_msun": 1907.8131606889074,
+        "radius_pc": 52.01354953973118,
+        "snapshot_index": 30,
+        "status": "measured",
+        "time_kyr": 97.625836086851
+      },
+      "box_boundary_disturbed": false,
+      "diagnostic": "Supernova-Metadaten, Schnitte und Zeiten bestanden die Prüfung."
     },
     {
       "hydrogen_number_density_cm3": 0.5,
@@ -93,7 +108,7 @@
       "input": "nh0p5_schure_medium.npz",
       "output": "nh0p5_schure_supernova.npz",
       "log": "nh0p5_schure.log",
-      "status": "running",
+      "status": "complete",
       "command": [
         "/export/home/bgschwen/micromamba/envs/pde/bin/python",
         "-u",
@@ -121,7 +136,22 @@
       ],
       "host": "compgpu1",
       "cuda_visible_devices": 4,
-      "start_utc": "2026-12-09T17:52:52.531087+00:00"
+      "start_utc": "2026-12-09T17:52:52.531087+00:00",
+      "finish_utc": "2026-12-09T17:56:08.822776+00:00",
+      "returncode": 0,
+      "shell_formation": {
+        "bracket_kyr": [
+          33.590551488585106,
+          36.29479464513234
+        ],
+        "hot_mass_msun": 1132.3567933876693,
+        "radius_pc": 24.567694724759985,
+        "snapshot_index": 26,
+        "status": "measured",
+        "time_kyr": 34.93683070432918
+      },
+      "box_boundary_disturbed": false,
+      "diagnostic": "Supernova-Metadaten, Schnitte und Zeiten bestanden die Prüfung."
     },
     {
       "hydrogen_number_density_cm3": 1.0,
@@ -142,7 +172,7 @@
       "input": "nh1_schure_medium.npz",
       "output": "nh1_schure_supernova.npz",
       "log": "nh1_schure.log",
-      "status": "running",
+      "status": "complete",
       "command": [
         "/export/home/bgschwen/micromamba/envs/pde/bin/python",
         "-u",
@@ -170,7 +200,22 @@
       ],
       "host": "compgpu1",
       "cuda_visible_devices": 5,
-      "start_utc": "2026-12-09T17:52:52.539473+00:00"
+      "start_utc": "2026-12-09T17:52:52.539473+00:00",
+      "finish_utc": "2026-12-09T17:56:07.556045+00:00",
+      "returncode": 0,
+      "shell_formation": {
+        "bracket_kyr": [
+          22.94634056936856,
+          24.750551255696276
+        ],
+        "hot_mass_msun": 900.469330253844,
+        "radius_pc": 18.3625,
+        "snapshot_index": 26,
+        "status": "measured",
+        "time_kyr": 23.866598572323518
+      },
+      "box_boundary_disturbed": false,
+      "diagnostic": "Supernova-Metadaten, Schnitte und Zeiten bestanden die Prüfung."
     },
     {
       "hydrogen_number_density_cm3": 5.0,
@@ -191,7 +236,7 @@
       "input": "nh5_schure_medium.npz",
       "output": "nh5_schure_supernova.npz",
       "log": "nh5_schure.log",
-      "status": "running",
+      "status": "complete",
       "command": [
         "/export/home/bgschwen/micromamba/envs/pde/bin/python",
         "-u",
@@ -219,7 +264,22 @@
       ],
       "host": "compgpu1",
       "cuda_visible_devices": 6,
-      "start_utc": "2026-12-09T17:52:52.549717+00:00"
+      "start_utc": "2026-12-09T17:52:52.549717+00:00",
+      "finish_utc": "2026-12-09T17:56:09.558500+00:00",
+      "returncode": 0,
+      "shell_formation": {
+        "bracket_kyr": [
+          7.949457431956665,
+          8.701716984924795
+        ],
+        "hot_mass_msun": 528.5469645856285,
+        "radius_pc": 8.621886485902463,
+        "snapshot_index": 22,
+        "status": "measured",
+        "time_kyr": 8.331970864033137
+      },
+      "box_boundary_disturbed": false,
+      "diagnostic": "Supernova-Metadaten, Schnitte und Zeiten bestanden die Prüfung."
     },
     {
       "hydrogen_number_density_cm3": 10.0,
@@ -240,7 +300,7 @@
       "input": "nh10_schure_medium.npz",
       "output": "nh10_schure_supernova.npz",
       "log": "nh10_schure.log",
-      "status": "running",
+      "status": "complete",
       "command": [
         "/export/home/bgschwen/micromamba/envs/pde/bin/python",
         "-u",
@@ -268,7 +328,22 @@
       ],
       "host": "compgpu1",
       "cuda_visible_devices": 7,
-      "start_utc": "2026-12-09T17:52:52.556526+00:00"
+      "start_utc": "2026-12-09T17:52:52.556526+00:00",
+      "finish_utc": "2026-12-09T17:56:08.337505+00:00",
+      "returncode": 0,
+      "shell_formation": {
+        "bracket_kyr": [
+          5.429580842666056,
+          5.94332112298077
+        ],
+        "hot_mass_msun": 432.62697684803476,
+        "radius_pc": 6.444210267633514,
+        "snapshot_index": 22,
+        "status": "measured",
+        "time_kyr": 5.69080244467127
+      },
+      "box_boundary_disturbed": false,
+      "diagnostic": "Supernova-Metadaten, Schnitte und Zeiten bestanden die Prüfung."
     },
     {
       "hydrogen_number_density_cm3": 50.0,
@@ -289,7 +364,7 @@
       "input": "nh50_schure_medium.npz",
       "output": "nh50_schure_supernova.npz",
       "log": "nh50_schure.log",
-      "status": "running",
+      "status": "complete",
       "command": [
         "/export/home/bgschwen/micromamba/envs/pde/bin/python",
         "-u",
@@ -317,7 +392,22 @@
       ],
       "host": "compgpu1",
       "cuda_visible_devices": 8,
-      "start_utc": "2026-12-09T17:52:52.564023+00:00"
+      "start_utc": "2026-12-09T17:52:52.564023+00:00",
+      "finish_utc": "2026-12-09T17:56:10.208583+00:00",
+      "returncode": 0,
+      "shell_formation": {
+        "bracket_kyr": [
+          1.919732619192206,
+          2.135022226863656
+        ],
+        "hot_mass_msun": 252.66973345513702,
+        "radius_pc": 3.2779498182196622,
+        "snapshot_index": 19,
+        "status": "measured",
+        "time_kyr": 2.026429331415529
+      },
+      "box_boundary_disturbed": false,
+      "diagnostic": "Supernova-Metadaten, Schnitte und Zeiten bestanden die Prüfung."
     },
     {
       "hydrogen_number_density_cm3": 100.0,
@@ -338,7 +428,7 @@
       "input": "nh100_schure_medium.npz",
       "output": "nh100_schure_supernova.npz",
       "log": "nh100_schure.log",
-      "status": "running",
+      "status": "complete",
       "command": [
         "/export/home/bgschwen/micromamba/envs/pde/bin/python",
         "-u",
@@ -366,7 +456,22 @@
       ],
       "host": "compgpu1",
       "cuda_visible_devices": 9,
-      "start_utc": "2026-12-09T17:52:52.571825+00:00"
+      "start_utc": "2026-12-09T17:52:52.571825+00:00",
+      "finish_utc": "2026-12-09T17:56:09.977031+00:00",
+      "returncode": 0,
+      "shell_formation": {
+        "bracket_kyr": [
+          1.3112825443186042,
+          1.4583870157999836
+        ],
+        "hot_mass_msun": 199.62967203814625,
+        "radius_pc": 2.450020411414348,
+        "snapshot_index": 19,
+        "status": "measured",
+        "time_kyr": 1.3841853704969935
+      },
+      "box_boundary_disturbed": false,
+      "diagnostic": "Supernova-Metadaten, Schnitte und Zeiten bestanden die Prüfung."
     }
   ]
 }

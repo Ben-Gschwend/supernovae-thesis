@@ -2799,3 +2799,16 @@ Dieses Protokoll dokumentiert den wesentlichen Arbeitsverlauf des Praktikums und
 - **64³-Batch:** `Praktikum_Datenzubereitung/sedov_scaled_shell_formation_20261209_grid64`, alle 7 Dichten, `prepare-scaled --cells 64 --end-time-factor 1.5 --injection-cells 2 --smoothing-cells 1 --num-snapshots 72`. Geprüft gegen die 128³-Läufe (`..._2p5x` + `..._2p5x_inj4cells`): gleiche Boxen (L = 4 R_sf, Literatur), gleicher Einbringungsradius und gleiche Glättung in pc (7,43 / 3,78 / 2,83 / 1,44 / 1,07 / 0,55 / 0,41 pc bzw. halbe Werte), gleicher Snapshot-Abstand (`t_sf/48`). Δx doppelt so groß. Endzeit 1,5 `t_sf` (234,2 / 96,6 / 66,0 / 27,2 / 18,6 / 7,68 / 5,24 kyr) genügt, um das Heißgasmassen-Maximum einzuschließen (Annahme Claude; Vorschlag vom Nutzer angenommen).
 - **Start:** ≈ 18:53 MEZ auf `compgpu1`, losgelöst per `setsid nohup`, `autocvd` → GPUs 3–9 (Dichtefolge). Nach 60 s alle Fälle bei 2,0–2,5 %, keine Fehler; je 459 MiB GPU-Speicher. Laufzeit damit ≈ 40 min (langsamer als die Skalierung erwarten ließ; bei kleinen Gittern dominiert vermutlich der Aufwand pro Schritt).
 - **256³ auf TITAN Xp:** Ein 3-minütiger Speichertest auf einer freien GPU (0–2) wurde vorbereitet, aber nicht ausgeführt (Berechtigungsprüfung: GPU-Nutzung nicht ausdrücklich freigegeben). Schätzung aus 128³ (2,5 GB) und 64³ (0,46 GB): Speicher wächst ≈ 5,4× pro Verdopplung → 256³ ≈ 13–14 GB, also knapp über 12 GB; Ergebnis offen bis zum Test.
+
+## 2026-12-09 – 64³-Gitterstudie abgeschlossen; Vergleich mit 128³ (Claude)
+
+- **Status:** Alle 7 Fälle in `sedov_scaled_shell_formation_20261209_grid64` `complete` (Returncode 0), Ende 18:56 MEZ – Laufzeit ≈ 3 min statt der geschätzten ≈ 40 min (die Schätzung aus dem Fortschritt der ersten Minute war falsch, da der Zeitschritt im Verlauf stark wächst). Boxrand ungestört, Schalenbildung in allen Fällen `measured`. GPUs danach wieder frei.
+- **Vergleich t_sf / R_sf, 64³ gegen 128³ (gleiche Box, gleiche Einbringung in pc, gleicher Snapshot-Abstand t_sf/48 ≈ 2 %):**
+  - 0,1: 97,6 / 100,9 kyr (−3,2 %); 52,0 / 50,2 pc (+3,7 %)
+  - 0,5: 34,9 / 39,0 kyr (−10,3 %); 24,6 / 24,6 pc (0 %)
+  - 1: 23,9 / 26,6 kyr (−10,3 %); 18,4 / 18,4 pc (0 %)
+  - 5: 8,33 / 10,2 kyr (−18,5 %); 8,62 / 9,34 pc (−7,7 %)
+  - 10: 5,69 / 6,72 kyr (−15,3 %); 6,44 / 6,71 pc (−4,0 %)
+  - 50: 2,03 / 2,45 kyr (−17,4 %); 3,28 / 3,28 pc (0 %)
+  - 100: 1,38 / 1,60 kyr (−13,6 %); 2,45 / 2,45 pc (0 %)
+- **Vorsichtige Interpretation:** Die Schalenbildungszeit hängt deutlich von der Auflösung ab: Bei 64³ bildet sich die Schale 3–18 % früher, weit mehr als der Snapshot-Abstand (≈ 2 %). 128³ ist damit gegenüber 64³ **nicht konvergiert**; ob 128³ gegenüber 256³ konvergiert ist, bleibt offen. Die Radien stimmen meist auf Zellgenauigkeit (Δx₆₄ = 2 Δx₁₂₈; mehrere identische Werte sind Folge der Rundung auf Zellkanten) – der Radius ist wegen R ∝ t^0,4 weniger empfindlich. Typische Erklärung (Hypothese, ungeprüft): Geringere Auflösung verbreitert die Schockfront numerisch, mischt heißes und kaltes Gas und beschleunigt so das Abkühlen. **Mögliche Folge:** Die konstante Abweichung t_sf ≈ 0,65·t_sf(KO15) könnte teilweise ein Auflösungseffekt sein – ein 256³-Test würde das zeigen (Speichertest auf TITAN Xp weiter offen).
