@@ -2721,3 +2721,9 @@ Dieses Protokoll dokumentiert den wesentlichen Arbeitsverlauf des Praktikums und
 - **Anlass:** Der Nutzer konnte das PDF nicht öffnen. Beide PDFs sind intakt (`%PDF-1.4` … `%%EOF`); vermutliche Ursache: VS Code zeigt PDFs ohne Erweiterung nicht an.
 - **Änderung `fit_shock_radii.py`:** `--final-pdf-only` speichert das letzte Bild jetzt als PDF und PNG.
 - **Ergebnis:** `Praktikum_Datenzubereitung/sedov_scaled_shell_formation_20261209_2p5x_inj4cells/sedov_shock_radii_points_fit_2p5x_with_inj4cells_extrap2Myr.png`. Ein dabei doppelt erzeugtes PDF (`…_extrap2Myr_1.pdf`, bis auf 4 Bytes Zeitstempel identisch) wurde gelöscht. Das PNG des nicht extrapolierten Endbildes existierte bereits (`…_with_inj4cells.png`).
+
+## 2026-12-09 – 2-Myr-Plot: Fitkurven durchgezogen (Claude)
+
+- **Wunsch des Nutzers:** Fitkurven auch im extrapolierten Bereich als durchgezogene Linie.
+- **Änderung `fit_shock_radii.py`:** Neue Option `--extrapolation-linestyle` (Standard `-`, durchgezogen; `:` ergibt die frühere gepunktete Darstellung mit eigenem Legendeneintrag). Da Daten- und Extrapolationsbereich nun gleich aussehen, nennt der Titel den Hinweis „nach dem letzten Punkt ohne Daten“; das Datenende ist an den Punkten erkennbar.
+- **Ergebnis:** `…_with_inj4cells_extrap2Myr.pdf` und `.png` im Ordner `sedov_scaled_shell_formation_20261209_2p5x_inj4cells` neu erzeugt; die gepunktete Vorversion wurde ersetzt (in Git-Commits `25b71be`/`52f30f1` weiterhin abrufbar). Einschränkungen der Extrapolation wie im Eintrag „Fitkurven bis 2 Myr extrapoliert“.

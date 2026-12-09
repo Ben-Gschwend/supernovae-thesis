@@ -88,7 +88,9 @@ def main() -> None:
     parser.add_argument("--min-radius-cells", type=float, default=6.0)
     parser.add_argument("--smoothness", type=float, default=5.0)
     parser.add_argument("--extrapolate-to-kyr", type=float,
-                        help="Fitkurven über das Datenende hinaus bis zu dieser Zeit verlängern (gepunktet).")
+                        help="Fitkurven über das Datenende hinaus bis zu dieser Zeit verlängern.")
+    parser.add_argument("--extrapolation-linestyle", default="-",
+                        help="Linienstil der Extrapolation, z. B. '-' (Standard, durchgezogen) oder ':'.")
     parser.add_argument("--final-pdf-only", action="store_true",
                         help="Nur das letzte Bild der Animation als PDF und PNG speichern (kein GIF/JSON).")
     args = parser.parse_args()
@@ -150,7 +152,7 @@ def main() -> None:
     for i, run in enumerate(runs):
         points.append(ax.plot([], [], "o", color=colors[i], ms=3, label=run["label"])[0])
         fits.append(ax.plot([], [], "-", color=colors[i], lw=1.5)[0])
-        extrapolations.append(ax.plot([], [], ":", color=colors[i], lw=1.5)[0])
+        extrapolations.append(ax.plot([], [], ls=args.extrapolation_linestyle, color=colors[i], lw=1.5)[0])
         markers.append(ax.plot([], [], "D", color=colors[i], mec="k", ms=6)[0])
         rho0 = 1.4 * HYDROGEN_MASS_G * run["density"]
         t_kyr = np.linspace(0.0, max_time, 240)
@@ -160,8 +162,8 @@ def main() -> None:
     ax.plot([], [], "k-", lw=1.5, label=(
         "Fit: $R(t) = A\\,(t/t_b)^{a_1}\\,[1 + (t/t_b)^{s}]^{(a_2 - a_1)/s}$, "
         f"$s = {args.smoothness:g}$"))
-    if args.extrapolate_to_kyr:
-        ax.plot([], [], "k:", lw=1.5, label="Fit extrapoliert (ohne Daten)")
+    if args.extrapolate_to_kyr and args.extrapolation_linestyle != "-":
+        ax.plot([], [], ls=args.extrapolation_linestyle, color="k", lw=1.5, label="Fit extrapoliert (ohne Daten)")
     ax.plot([], [], "kD", ms=6, label="gemessene Schalenbildung")
 
     def fit_curve(run, t):
@@ -175,7 +177,7 @@ def main() -> None:
         top = max(top, max(fit_curve(run, max_time) for run in runs))
     title = "Schockradius je Snapshot (Punkte) mit Fit"
     if args.extrapolate_to_kyr:
-        title += f", extrapoliert bis {max_time:g} kyr"
+        title += f", extrapoliert bis {max_time:g} kyr (nach dem letzten Punkt ohne Daten)"
     ax.set(xlim=(0, max_time), ylim=(0, 1.05 * top),
            xlabel="Zeit seit Explosion (kyr)", ylabel="Schockradius (pc)", title=title)
     ax.grid(True, alpha=0.25)
