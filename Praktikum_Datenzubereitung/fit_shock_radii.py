@@ -90,7 +90,7 @@ def main() -> None:
     parser.add_argument("--extrapolate-to-kyr", type=float,
                         help="Fitkurven über das Datenende hinaus bis zu dieser Zeit verlängern (gepunktet).")
     parser.add_argument("--final-pdf-only", action="store_true",
-                        help="Nur das letzte Bild der Animation als Vektor-PDF speichern (kein GIF/PNG/JSON).")
+                        help="Nur das letzte Bild der Animation als PDF und PNG speichern (kein GIF/JSON).")
     args = parser.parse_args()
 
     selected = {}
@@ -204,8 +204,10 @@ def main() -> None:
     if args.final_pdf_only:
         update(max_time)  # entspricht dem letzten GIF-Bild (frames enden bei max_time)
         fig.savefig(pdf)
+        final_png = _free_path(base.with_suffix(".png"))
+        fig.savefig(final_png, dpi=150)
         plt.close(fig)
-        print(f"Gespeichert: {pdf}")
+        print(f"Gespeichert: {pdf}, {final_png}")
         return
     frames = np.linspace(0, max_time, max(len(run["time"]) for run in runs))
     FuncAnimation(fig, update, frames=frames, interval=100, blit=False).save(gif, writer=PillowWriter(fps=10))

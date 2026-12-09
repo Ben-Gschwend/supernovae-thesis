@@ -2715,3 +2715,9 @@ Dieses Protokoll dokumentiert den wesentlichen Arbeitsverlauf des Praktikums und
 - **Ergebnis:** `Praktikum_Datenzubereitung/sedov_scaled_shell_formation_20261209_2p5x_inj4cells/sedov_shock_radii_points_fit_2p5x_with_inj4cells_extrap2Myr.pdf` (CPU, keine GPU). Gleiche Fitparameter wie im GIF.
 - **Extrapolierte Werte bei 2 Myr (0,1 / 0,5 / 1 / 5 / 10 / 50 / 100 cm⁻³):** 109,9 / 70,2 / 57,8 / 36,8 / 30,5 / 19,6 / 16,1 pc. Datenende 390 / 161 / 110 / 45 / 31 / 12,8 / 8,7 kyr, die Extrapolation reicht also um den Faktor 5 / 12 / 18 / 44 / 65 / 156 / 229 über die Daten hinaus.
 - **Wichtige Einschränkung:** Die Extrapolation setzt voraus, dass die späte Steigung (≈ 0,26) bis 2 Myr gilt. Physikalisch ist ein Übergang zum impulserhaltenden Schneepflug (R ∝ t^(1/4)) und anschließend ein Abbremsen bis zur Schallgeschwindigkeit der Umgebung (Stallradius) zu erwarten; außerdem liegt die Box bei den meisten Dichten deutlich unter den extrapolierten Radien (Boxhalbe = 2 R_sf). Die Kurven sind daher keine Vorhersage des Stallradius, sondern eine Visualisierung des Fitverhaltens; für hohe Dichten besonders unsicher.
+
+## 2026-12-09 – PNG-Version des 2-Myr-Plots (Claude)
+
+- **Anlass:** Der Nutzer konnte das PDF nicht öffnen. Beide PDFs sind intakt (`%PDF-1.4` … `%%EOF`); vermutliche Ursache: VS Code zeigt PDFs ohne Erweiterung nicht an.
+- **Änderung `fit_shock_radii.py`:** `--final-pdf-only` speichert das letzte Bild jetzt als PDF und PNG.
+- **Ergebnis:** `Praktikum_Datenzubereitung/sedov_scaled_shell_formation_20261209_2p5x_inj4cells/sedov_shock_radii_points_fit_2p5x_with_inj4cells_extrap2Myr.png`. Ein dabei doppelt erzeugtes PDF (`…_extrap2Myr_1.pdf`, bis auf 4 Bytes Zeitstempel identisch) wurde gelöscht. Das PNG des nicht extrapolierten Endbildes existierte bereits (`…_with_inj4cells.png`).
