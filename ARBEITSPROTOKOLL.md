@@ -2775,3 +2775,18 @@ Dieses Protokoll dokumentiert den wesentlichen Arbeitsverlauf des Praktikums und
 - **Klarstellung des Nutzers:** Gewünscht ist beides gleichzeitig: die gemessenen Schalenbildungsradien mit durchgezogener Fitlinie und die Sedov–Taylor-Radien bei `t_sf` gestrichelt (die vorige Version hatte die Messpunkte entfernt – Missverständnis).
 - **Änderung `plot_shell_formation_vs_density.py`:** Zwei Datenreihen in beiden Feldern (log-log, linear): gemessener Schockradius bei `t_sf` (blau, gefüllte Kreise, Fehler Δx/2, Fit durchgezogen) und `R_ST(t_sf)` (orange, offene Quadrate, Fehler 0,4 Δt/t, Fit gestrichelt). Je ein Potenzgesetz-Fit; Parameterdatei enthält `fits.measured` und `fits.sedov`.
 - **Ergebnis:** gemessen `R_sf = (18,36 ± 0,15) pc · n^(−0,437 ± 0,003)`; Sedov–Taylor `R_ST(t_sf) = (18,34 ± 0,08) pc · n^(−0,439 ± 0,002)`. Die Kurven liegen nahezu deckungsgleich (Punktabweichung ≤ 2,3 %). Dateien `shell_formation_vs_density.pdf/.png/_parameters.json` ersetzt (Vorversion in Commit `1c7822d`).
+
+## 2026-12-09 – GPU-Ausstattung der Knoten compgpu1–14 erfasst (Claude)
+
+- **Anlass:** Planung der Gitterstudie (64³ / 256³ / 512³); auf `compgpu1` (10 × TITAN Xp, 12 GB) passt 256³ vermutlich nicht, 512³ sicher nicht.
+- **Methode:** Nur lesend `nvidia-smi --query-gpu=…` per SSH (BatchMode) auf jedem Knoten; keine Prozesse gestartet.
+- **Ergebnis (Stand ≈ 19:30 MEZ, Belegung ändert sich laufend):**
+  - `compgpu1`: 10 × TITAN Xp 12 GB (lokal; GPUs 3–9 durch den 10-`t_sf`-Batch belegt).
+  - `compgpu2`, `compgpu13`: kein Zugang (SSH-Schlüssel abgelehnt).
+  - `compgpu3`: 9 × TITAN Xp 12 GB, bis auf GPU 1 frei.
+  - `compgpu4`, `compgpu5`, `compgpu6`: je 10 × RTX 2080 Ti 11 GB, teils belegt; auf `compgpu6` GPUs 6–9 frei.
+  - `compgpu7`, `compgpu8`, `compgpu9`, `compgpu10`: je 8 × A100 40 GB, überwiegend stark belegt.
+  - `compgpu11`: 4 × H100 ≈ 94 GB, stark belegt.
+  - `compgpu12`: 8 × H200 ≈ 140 GB, stark belegt.
+  - `compgpu14`: 7 sichtbare × A100 40 GB, stark belegt.
+- **Folgerung (Schätzung, ungeprüft):** 256³ (hochgerechnet ≈ 15–20 GB) passt auf A100/H100/H200; 512³ (≈ 150 GB) höchstens grenzwertig auf einer H200, sonst nur mit Mehr-GPU-Rechnung. Laufzeit auf A100/H100/H200 dank höherer Speicherbandbreite grob 3× / 6× / 8× schneller als TITAN Xp (Hydro-Solver vermutlich speicherbandbreitenbegrenzt; nicht gemessen). Offen: Kompatibilität der `pde`-JAX-Installation mit H100/H200 und ob das Projektverzeichnis auf allen Knoten verfügbar ist.
