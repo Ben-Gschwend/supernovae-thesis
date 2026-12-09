@@ -306,28 +306,80 @@ def _validate_result(result: Path, duration: float) -> tuple[bool, str]:
     return True, diagnostic
 
 
+def _check_manifest_sources(manifest: dict) -> None:
+    if manifest["original_source_sha256"] != _source_hashes():
+        raise ValueError("Die Originalquellen stimmen nicht mit dem Manifest überein.")
+    expected = manifest.get("diagnostic_script_sha256")
+    if expected and expected != hashlib.sha256(DIAGNOSTIC_SCRIPT.read_bytes()).hexdigest():
+        raise ValueError("Das Diagnoseskript stimmt nicht mit dem Manifest überein.")
+
+
+CLAIM_FILE = ".claim"
+
+
+def run_waiting(output_dir: Path) -> int:
+    """Warte ohne Sperre auf freie GPUs; übernimm den Batch nur, wenn kein anderer Knoten schneller war.
+
+    Mehrere Knoten dürfen gleichzeitig auf denselben Batch warten. Wer zuerst
+    GPUs bekommt, legt ``.claim`` atomar an (O_CREAT|O_EXCL, auf NFS ≥ 3 atomar);
+    alle anderen beenden sich danach ohne zu rechnen.
+    """
+    path = output_dir / "manifest.json"
+    claim = output_dir / CLAIM_FILE
+    manifest = json.loads(path.read_text(encoding="utf-8"))
+    _check_manifest_sources(manifest)
+    cases = [case for case in manifest["runs"] if case["status"] == "prepared"]
+    host = socket.gethostname()
+    if not cases or claim.exists():
+        print(f"Nichts zu tun auf {host}: Batch bereits übernommen oder ohne vorbereitete Fälle.", flush=True)
+        return 0
+    from autocvd import autocvd
+
+    print(f"Warte auf {len(cases)} freie GPU(s) auf {host} …", flush=True)
+    while True:
+        gpus = autocvd(num_gpus=len(cases), timeout=None, interval=30, set_env=False, progress=False)
+        if claim.exists():
+            print(f"{host}: GPU frei, aber Batch bereits von {claim.read_text().strip()} übernommen – Ende.",
+                  flush=True)
+            return 0
+        try:
+            fd = os.open(claim, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o644)
+        except FileExistsError:
+            print(f"{host}: Batch wurde gerade von einem anderen Knoten übernommen – Ende.", flush=True)
+            return 0
+        with os.fdopen(fd, "w") as stream:
+            stream.write(f"{host} GPU {','.join(map(str, gpus))} {datetime.now(timezone.utc).isoformat()}\n")
+        break
+    with (output_dir / ".batch.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        manifest = json.loads(path.read_text(encoding="utf-8"))
+        cases = [case for case in manifest["runs"] if case["status"] == "prepared"]
+        if cases:
+            print(f"{host}: Batch übernommen, GPU(s) {gpus}.", flush=True)
+            _run_cases(cases, output_dir, path, manifest, gpus=gpus)
+    return int(any(case["status"] != "complete" for case in manifest["runs"]))
+
+
 def run(output_dir: Path, max_parallel: int | None = None, wait_for_gpu: bool = False) -> int:
+    if wait_for_gpu:
+        return run_waiting(output_dir)
     path = output_dir / "manifest.json"
     with (output_dir / ".batch.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         manifest = json.loads(path.read_text(encoding="utf-8"))
-        if manifest["original_source_sha256"] != _source_hashes():
-            raise ValueError("Die Originalquellen stimmen nicht mit dem Manifest überein.")
-        expected = manifest.get("diagnostic_script_sha256")
-        if expected and expected != hashlib.sha256(DIAGNOSTIC_SCRIPT.read_bytes()).hexdigest():
-            raise ValueError("Das Diagnoseskript stimmt nicht mit dem Manifest überein.")
+        _check_manifest_sources(manifest)
         cases = [case for case in manifest["runs"] if case["status"] == "prepared"]
         if cases:
             parallel = max_parallel if max_parallel is not None else manifest.get("max_parallel", len(cases))
             if parallel < 1:
                 raise ValueError("--max-parallel muss positiv sein.")
             for start in range(0, len(cases), parallel):
-                _run_cases(cases[start:start + parallel], output_dir, path, manifest, wait_for_gpu)
+                _run_cases(cases[start:start + parallel], output_dir, path, manifest)
     return int(any(case["status"] != "complete" for case in manifest["runs"]))
 
 
 def _run_cases(cases: list[dict], output_dir: Path, path: Path, manifest: dict,
-               wait_for_gpu: bool = False) -> None:
+               gpus: list[int] | None = None) -> None:
     from autocvd import autocvd
 
     for case in cases:
@@ -335,11 +387,7 @@ def _run_cases(cases: list[dict], output_dir: Path, path: Path, manifest: dict,
             raise FileNotFoundError(case["input"])
         if any((output_dir / case[key]).exists() for key in ("output", "log")):
             raise FileExistsError(f"Vorhandene Ausgaben für {case['id']}")
-    if wait_for_gpu:
-        # Unbegrenzt warten, bis genügend GPUs ohne jeden Compute-Prozess frei sind.
-        print(f"Warte auf {len(cases)} freie GPU(s) auf {socket.gethostname()} …", flush=True)
-        gpus = autocvd(num_gpus=len(cases), timeout=None, interval=30, set_env=False, progress=False)
-    else:
+    if gpus is None:
         gpus = autocvd(num_gpus=len(cases), timeout=5, interval=1, set_env=False)
     if len(set(gpus)) != len(cases):
         raise RuntimeError(f"autocvd lieferte {gpus}, erwartet sind {len(cases)} verschiedene GPUs.")
@@ -419,7 +467,8 @@ def main() -> int:
     start.add_argument("output_dir", type=Path)
     start.add_argument("--max-parallel", type=int)
     start.add_argument("--wait-for-gpu", action="store_true",
-                       help="Unbegrenzt warten, bis autocvd eine völlig freie GPU findet (Standard: 5 s).")
+                       help=("Unbegrenzt warten, bis autocvd völlig freie GPUs findet; mehrere Knoten dürfen "
+                             "auf denselben Batch warten, nur der erste übernimmt ihn (.claim). Standard: 5 s."))
     args = parser.parse_args()
     output_dir = args.output_dir.resolve()
     if args.action == "prepare":
