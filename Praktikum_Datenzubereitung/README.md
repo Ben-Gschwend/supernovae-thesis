@@ -389,6 +389,45 @@ Mindestabstand von einer Zellbreite.
   --end-time-factor 2.5
 ```
 
+**Langer Batch bis 10 t_sf (09.12.2026, vorbereitet, nicht gestartet).**
+Bei 10 `t_sf` läge der adiabatische Sedov–Taylor-Radius über der Boxfläche;
+`prepare-scaled` bricht deshalb ohne `--allow-boundary-contact` ab. Mit der
+Option gibt es je Dichte nur eine Warnung mit Sedov–Taylor-Endradius und
+einer Schätzung aus der gemessenen späten Steigung (≈ 0,26, ab dem Endstand
+des 2,5-`t_sf`-Datensatzes; Quelle `--late-fit-parameters`). Laut dieser
+Schätzung bleibt die Front bis 10 `t_sf` bei ≈ 86 % der Boxhälfte.
+Randkontakt macht einen Lauf nicht ungültig; die NPZ-Daten werden immer
+gespeichert, nur die Schalenbildungsmessung wird bei Kontakt vor dem
+Heißgasmaximum verworfen.
+
+```bash
+/export/home/bgschwen/micromamba/envs/pde/bin/python -u \
+  -m Praktikum_Datenzubereitung.run_homogeneous_supernova_sweep prepare-scaled \
+  Praktikum_Datenzubereitung/sedov_scaled_shell_formation_20261209_10x \
+  --end-time-factor 10 --allow-boundary-contact --num-snapshots 480
+```
+
+Start erst nach GPU-Freigabe, losgelöst vom Terminal; `autocvd` wählt die
+GPUs (bei weniger als 7 freien GPUs `--max-parallel` verkleinern, dann
+laufen die Fälle in Wellen):
+
+```bash
+cd /export/home/bgschwen/supernovae-thesis
+D=Praktikum_Datenzubereitung/sedov_scaled_shell_formation_20261209_10x
+setsid nohup /export/home/bgschwen/micromamba/envs/pde/bin/python -u \
+  -m Praktikum_Datenzubereitung.run_homogeneous_supernova_sweep run "$D" \
+  > "$D/batch_runner.log" 2>&1 < /dev/null &
+```
+
+Auswertung mit Schnitt am ersten Randkontakt (Δp/p an der Boxfläche > 1 %):
+
+```bash
+JAX_PLATFORMS=cpu /export/home/bgschwen/micromamba/envs/pde/bin/python \
+  -m Praktikum_Datenzubereitung.fit_shock_radii \
+  --data-dir Praktikum_Datenzubereitung/sedov_scaled_shell_formation_20261209_10x \
+  --cut-at-boundary-contact
+```
+
 **Punkte mit Fit (09.12.2026).** `fit_shock_radii` zeigt die Schockradien
 nur als Punkte je Snapshot und passt je Dichte ein geglättet gebrochenes
 Potenzgesetz an (frühe/späte Steigung, Knickzeit `t_b`). Es liest nur

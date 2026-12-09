@@ -19,6 +19,12 @@ mit Hinweis übersprungen. Es werden nur vorhandene NPZ-Dateien gelesen (CPU).
 Mehrere ``--data-dir`` sind möglich: Ein später genannter Ordner ersetzt Fälle
 gleicher Dichte aus früher genannten (z. B. Wiederholungsläufe mit anderer
 Einbringung). Die Herkunft jedes Falls steht in der Parameterdatei.
+
+Mit ``--cut-at-boundary-contact`` werden alle Snapshots ab dem ersten Zeitpunkt
+verworfen, an dem ``max_relative_boundary_pressure_change`` die Toleranz
+(Standard 1 %) überschreitet (erster Randkontakt). Sie gehen weder in den Fit
+noch in den Plot ein; der Kontaktzeitpunkt wird je Dichte gespeichert und im
+Plot markiert.
 """
 
 from __future__ import annotations
@@ -87,6 +93,10 @@ def main() -> None:
                         help="GIF-Pfad (Standard: <letzter data-dir>/sedov_shock_radii_points_fit.gif).")
     parser.add_argument("--min-radius-cells", type=float, default=6.0)
     parser.add_argument("--smoothness", type=float, default=5.0)
+    parser.add_argument("--cut-at-boundary-contact", action="store_true",
+                        help="Snapshots ab dem ersten Randkontakt weder fitten noch zeigen.")
+    parser.add_argument("--boundary-tolerance", type=float, default=0.01,
+                        help="Schwelle für die relative Druckänderung an der Boxfläche (Standard: %(default)s).")
     parser.add_argument("--extrapolate-to-kyr", type=float,
                         help="Fitkurven über das Datenende hinaus bis zu dieser Zeit verlängern.")
     parser.add_argument("--extrapolation-linestyle", default="-",
@@ -118,6 +128,31 @@ def main() -> None:
         data_dir, case = selected[density]
         with np.load(data_dir / case["output"], allow_pickle=False) as data:
             time, radius = np.asarray(data["time_kyr"], float), np.asarray(data["shock_radius_pc"], float)
+            boundary_change = (np.asarray(data["max_relative_boundary_pressure_change"], float)
+                               if "max_relative_boundary_pressure_change" in data.files else None)
+        contact = {"boundary_cut_applied": bool(args.cut_at_boundary_contact),
+                   "boundary_tolerance": args.boundary_tolerance,
+                   "boundary_contact_time_kyr": None, "boundary_contact_snapshot_index": None,
+                   "num_snapshots_removed_after_contact": 0}
+        if boundary_change is None:
+            contact["boundary_contact_status"] = "keine Randdiagnose in der NPZ-Datei"
+            if args.cut_at_boundary_contact:
+                raise ValueError(f"{data_dir.name}/{case['output']}: Randdiagnose fehlt, Schnitt unmöglich.")
+        else:
+            above = np.flatnonzero(boundary_change > args.boundary_tolerance)
+            if above.size:
+                first = int(above[0])
+                contact.update(boundary_contact_status="Kontakt",
+                               boundary_contact_time_kyr=float(time[first]),
+                               boundary_contact_snapshot_index=first)
+                if args.cut_at_boundary_contact:
+                    contact["num_snapshots_removed_after_contact"] = int(time.size - first)
+                    time, radius = time[:first], radius[:first]
+                    print(f"n_H={density:g}: Randkontakt bei {time[-1] if time.size else 0:.4g}–"
+                          f"{contact['boundary_contact_time_kyr']:.4g} kyr; "
+                          f"{contact['num_snapshots_removed_after_contact']} Snapshots verworfen.")
+            else:
+                contact["boundary_contact_status"] = "kein Kontakt"
         shell = case.get("shell_formation") or {}
         shell = shell if shell.get("status") == "measured" else None
         dx = float(case["cell_width_pc"])
@@ -127,7 +162,7 @@ def main() -> None:
                     "cell_width_pc": dx, "explosion_radius_pc": case.get("explosion_radius_pc"),
                     "explosion_radius_cells": case["explosion_radius_pc"] / dx if "explosion_radius_pc" in case else None,
                     "shell_formation_time_kyr": shell["time_kyr"] if shell else None,
-                    "shell_formation_radius_pc": shell["radius_pc"] if shell else None})
+                    "shell_formation_radius_pc": shell["radius_pc"] if shell else None, **contact})
         runs.append({"density": density, "time": time, "radius": radius, "shell": shell, "fit": fit,
                      "label": f"nH={density:g} cm⁻³, Cooling"})
     if not runs:
@@ -143,16 +178,22 @@ def main() -> None:
     fig, ax = plt.subplots(figsize=(10, 6))
     colors = plt.get_cmap("tab10").colors
     max_time = max(run["time"][-1] for run in runs)
+    contact_times = [run["fit"]["boundary_contact_time_kyr"] for run in runs
+                     if run["fit"]["boundary_contact_time_kyr"] is not None]
+    if contact_times:
+        # Etwas Rand, damit die Kontaktlinie nicht auf der Achsenkante liegt.
+        max_time = 1.04 * max([max_time, *contact_times])
     if args.extrapolate_to_kyr:
         if args.extrapolate_to_kyr <= max_time:
             raise ValueError("--extrapolate-to-kyr muss nach dem letzten Datenpunkt liegen.")
         max_time = args.extrapolate_to_kyr
     beta = sedov_energy_constant(gamma=5.0 / 3.0)
-    points, fits, extrapolations, markers = [], [], [], []
+    points, fits, extrapolations, markers, contact_lines = [], [], [], [], []
     for i, run in enumerate(runs):
         points.append(ax.plot([], [], "o", color=colors[i], ms=3, label=run["label"])[0])
         fits.append(ax.plot([], [], "-", color=colors[i], lw=1.5)[0])
         extrapolations.append(ax.plot([], [], ls=args.extrapolation_linestyle, color=colors[i], lw=1.5)[0])
+        contact_lines.append(ax.axvline(np.nan, color=colors[i], ls="-.", lw=1.0, alpha=0.8))
         markers.append(ax.plot([], [], "D", color=colors[i], mec="k", ms=6)[0])
         rho0 = 1.4 * HYDROGEN_MASS_G * run["density"]
         t_kyr = np.linspace(0.0, max_time, 240)
@@ -165,6 +206,8 @@ def main() -> None:
     if args.extrapolate_to_kyr and args.extrapolation_linestyle != "-":
         ax.plot([], [], ls=args.extrapolation_linestyle, color="k", lw=1.5, label="Fit extrapoliert (ohne Daten)")
     ax.plot([], [], "kD", ms=6, label="gemessene Schalenbildung")
+    if any(run["fit"]["boundary_contact_time_kyr"] is not None for run in runs):
+        ax.plot([], [], "k-.", lw=1.0, label=f"erster Randkontakt (Δp/p > {args.boundary_tolerance:.0%})")
 
     def fit_curve(run, t):
         f = run["fit"]
@@ -185,6 +228,10 @@ def main() -> None:
     stamp = ax.text(0.02, 0.97, "", transform=ax.transAxes, va="top")
 
     def update(now):
+        for run, contact_line in zip(runs, contact_lines, strict=True):
+            t_contact = run["fit"]["boundary_contact_time_kyr"]
+            shown = t_contact is not None and t_contact <= now
+            contact_line.set_xdata([t_contact, t_contact] if shown else [np.nan, np.nan])
         for run, pts, line, extra, marker in zip(runs, points, fits, extrapolations, markers, strict=True):
             end = np.searchsorted(run["time"], now, side="right")
             pts.set_data(run["time"][:end], run["radius"][:end])
@@ -201,7 +248,7 @@ def main() -> None:
             marker.set_data(*(([shell["time_kyr"]], [shell["radius_pc"]]) if shell and shell["time_kyr"] <= now
                               else ([], [])))
         stamp.set_text(f"t = {now:.1f} kyr")
-        return [*points, *fits, *extrapolations, *markers, stamp]
+        return [*points, *fits, *extrapolations, *markers, *contact_lines, stamp]
 
     if args.final_pdf_only:
         update(max_time)  # entspricht dem letzten GIF-Bild (frames enden bei max_time)
