@@ -1,0 +1,131 @@
+{
+  "data_dirs": [
+    "Praktikum_Datenzubereitung/sedov_scaled_shell_formation_20261209_2p5x",
+    "Praktikum_Datenzubereitung/sedov_scaled_shell_formation_20261209_2p5x_inj4cells"
+  ],
+  "model": "X = X_1 (n_H / 1 cm^-3)^b, gewichteter Fit in log-log",
+  "fits": {
+    "time": {
+      "prefactor": 25.993095794636936,
+      "prefactor_err": 0.28732151268074657,
+      "exponent": -0.5978119232337704,
+      "exponent_err": 0.0045868039618605595,
+      "reduced_chi2": 2.1704322922097257
+    },
+    "radius": {
+      "prefactor": 18.36369835207426,
+      "prefactor_err": 0.15278841622049438,
+      "exponent": -0.43693301555101005,
+      "exponent_err": 0.0032192568381827057,
+      "reduced_chi2": 0.5667981521937704
+    }
+  },
+  "points": [
+    {
+      "id": "nh0p1_schure",
+      "source_dir": "Praktikum_Datenzubereitung/sedov_scaled_shell_formation_20261209_2p5x_inj4cells",
+      "hydrogen_number_density_cm3": 0.1,
+      "time_kyr": 100.86113782015134,
+      "time_err_kyr": 1.6329022386797512,
+      "radius_pc": 50.155922770455064,
+      "radius_err_pc": 0.9288133846380567,
+      "cell_width_pc": 1.8576267692761135,
+      "hot_mass_msun": 1872.1092076227108,
+      "explosion_radius_cells": 4.0
+    },
+    {
+      "id": "nh0p5_schure",
+      "source_dir": "Praktikum_Datenzubereitung/sedov_scaled_shell_formation_20261209_2p5x_inj4cells",
+      "hydrogen_number_density_cm3": 0.5,
+      "time_kyr": 38.953096824917374,
+      "time_err_kyr": 0.6698555726831916,
+      "radius_pc": 24.567694724759985,
+      "radius_err_pc": 0.47245566778384585,
+      "cell_width_pc": 0.9449113355676917,
+      "hot_mass_msun": 1168.441181161462,
+      "explosion_radius_cells": 4.0
+    },
+    {
+      "id": "nh1_schure",
+      "source_dir": "Praktikum_Datenzubereitung/sedov_scaled_shell_formation_20261209_2p5x",
+      "hydrogen_number_density_cm3": 1.0,
+      "time_kyr": 26.595164108539308,
+      "time_err_kyr": 0.4574266752282963,
+      "radius_pc": 18.3625,
+      "radius_err_pc": 0.353125,
+      "cell_width_pc": 0.70625,
+      "hot_mass_msun": 957.5407872584769,
+      "explosion_radius_cells": null
+    },
+    {
+      "id": "nh5_schure",
+      "source_dir": "Praktikum_Datenzubereitung/sedov_scaled_shell_formation_20261209_2p5x",
+      "hydrogen_number_density_cm3": 5.0,
+      "time_kyr": 10.220989208185166,
+      "time_err_kyr": 0.19078862030277044,
+      "radius_pc": 9.340377026394334,
+      "radius_err_pc": 0.17962263512296797,
+      "cell_width_pc": 0.35924527024593594,
+      "hot_mass_msun": 588.8753273606566,
+      "explosion_radius_cells": null
+    },
+    {
+      "id": "nh10_schure",
+      "source_dir": "Praktikum_Datenzubereitung/sedov_scaled_shell_formation_20261209_2p5x",
+      "hydrogen_number_density_cm3": 10.0,
+      "time_kyr": 6.719895754283969,
+      "time_err_kyr": 0.12917130310952762,
+      "radius_pc": 6.7127190287849094,
+      "radius_err_pc": 0.1342543805756982,
+      "cell_width_pc": 0.2685087611513964,
+      "hot_mass_msun": 470.1067267897609,
+      "explosion_radius_cells": null
+    },
+    {
+      "id": "nh50_schure",
+      "source_dir": "Praktikum_Datenzubereitung/sedov_scaled_shell_formation_20261209_2p5x",
+      "hydrogen_number_density_cm3": 50.0,
+      "time_kyr": 2.4523181413625377,
+      "time_err_kyr": 0.05334112628211107,
+      "radius_pc": 3.2779498182196622,
+      "radius_err_pc": 0.06829062121290963,
+      "cell_width_pc": 0.13658124242581926,
+      "hot_mass_msun": 272.5074699841846,
+      "explosion_radius_cells": null
+    },
+    {
+      "id": "nh100_schure",
+      "source_dir": "Praktikum_Datenzubereitung/sedov_scaled_shell_formation_20261209_2p5x",
+      "hydrogen_number_density_cm3": 100.0,
+      "time_kyr": 1.6020503520231273,
+      "time_err_kyr": 0.036232960793299185,
+      "radius_pc": 2.450020411414348,
+      "radius_err_pc": 0.05104209190446558,
+      "cell_width_pc": 0.10208418380893115,
+      "hot_mass_msun": 215.60172785012097,
+      "explosion_radius_cells": null
+    }
+  ],
+  "literature": {
+    "analytisch (KO15 Gl. 7–8)": {
+      "time": [
+        44.0,
+        -0.55
+      ],
+      "radius": [
+        22.6,
+        -0.42
+      ]
+    },
+    "numerisch 3D (KO15 Gl. 22–23)": {
+      "time": [
+        40.0,
+        -0.59
+      ],
+      "radius": [
+        22.1,
+        -0.43
+      ]
+    }
+  }
+}
