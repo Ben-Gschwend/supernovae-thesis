@@ -2740,3 +2740,11 @@ Dieses Protokoll dokumentiert den wesentlichen Arbeitsverlauf des Praktikums und
 - **Laufzeitschätzung** aus den Logs der 2,5-`t_sf`-Läufe (≈ 4 460 Schritte in ≈ 1,25 h je Fall auf TITAN Xp; Zeitschritt am Ende fortgeschrieben mit dem gemessenen Trend dt ∝ t^k bzw. konstant als obere Grenze): 0,1: 3,3–3,7 h; 0,5: 8,3–9,3 h; 1: 6,5–7,4 h; 5: 5,6–6,8 h; 10: 6,1–7,5 h; 50: 4,6–6,5 h; 100: 2,9–4,2 h. Parallel auf 7 GPUs ≈ 9–10 h Gesamtdauer. Grobe Schätzung; Zeitschrittverhalten nach 2,5 `t_sf` unbekannt.
 - **Startbefehl** (erst nach GPU-Freigabe durch den Nutzer; losgelöst, `autocvd` wählt die GPUs): siehe README-Abschnitt „Langer Batch bis 10 t_sf“.
 - Keine Simulation und keine GPU verwendet.
+
+## 2026-12-09 – 10-t_sf-Batch gestartet (Claude)
+
+- **Freigabe:** Der Nutzer bestätigte 480 Snapshots (gleicher Snapshot-Abstand wie im 2,5-`t_sf`-Batch, geprüft: identisch für alle 7 Dichten, z. B. 3,2525 kyr bei 0,1 cm⁻³ und 0,0728 kyr bei 100 cm⁻³), meldete alle 10 GPUs auf `compgpu1` als frei und gab den parallelen Start frei. `nvidia-smi` zeigte vor dem Start alle GPUs ohne Last.
+- **Start:** 2026-12-09T17:01:14 UTC auf `compgpu1`, losgelöst per `setsid nohup` (Runner-Ausgabe `batch_runner.log`), `run_homogeneous_supernova_sweep run Praktikum_Datenzubereitung/sedov_scaled_shell_formation_20261209_10x` ohne `--max-parallel` (Manifest: 7).
+- **GPU-Zuteilung (`autocvd`):** 0,1 / 0,5 / 1 / 5 / 10 / 50 / 100 cm⁻³ → GPUs 3 / 4 / 5 / 6 / 7 / 8 / 9. Alle Fälle `running`; nach ≈ 75 s erste Zeitschritte in allen Logs, keine Fehlermeldungen, GPUs 3–9 bei 99–100 % Last und 2 493 MiB.
+- **Erwartete Dauer:** ≈ 3–9 h je Fall, ≈ 9–10 h insgesamt (Schätzung aus dem vorherigen Eintrag).
+- **Nächste Schritte:** Status über Manifest und Logs prüfen, nicht erneut starten. Nach Abschluss `fit_shock_radii --cut-at-boundary-contact` und Prüfung, ob Randkontakt auftrat.

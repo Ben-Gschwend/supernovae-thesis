@@ -389,7 +389,7 @@ Mindestabstand von einer Zellbreite.
   --end-time-factor 2.5
 ```
 
-**Langer Batch bis 10 t_sf (09.12.2026, vorbereitet, nicht gestartet).**
+**Langer Batch bis 10 t_sf (09.12.2026, mit Nutzerfreigabe gestartet; GPUs 3–9 auf `compgpu1`; nicht erneut starten).**
 Bei 10 `t_sf` läge der adiabatische Sedov–Taylor-Radius über der Boxfläche;
 `prepare-scaled` bricht deshalb ohne `--allow-boundary-contact` ab. Mit der
 Option gibt es je Dichte nur eine Warnung mit Sedov–Taylor-Endradius und
