@@ -1,4 +1,7 @@
-"""Gemessene Schalenbildung (Radius und Zeit) gegen die Wasserstoffdichte.
+"""Gemessener Schalenbildungsradius gegen die Wasserstoffdichte (log-log und linear).
+
+Die Schalenbildungszeit wird mitgefittet und in der Parameterdatei gespeichert,
+aber nicht geplottet.
 
 Liest die im Manifest gespeicherte Schalenbildungsmessung (Maximum der
 Heißgasmasse, T > 2·10⁴ K) aller abgeschlossenen Cooling-Fälle. Mehrere
@@ -90,34 +93,40 @@ def main() -> None:
         fits[key] = power_law_fit(density, np.array([r[f"{key}_{unit}"] for r in rows]),
                                   np.array([r[f"{key}_err_{unit}"] for r in rows]))
 
+    # Beide Felder zeigen R_sf gegen n_H: links log-log, rechts lineare Achsen.
+    # Die Schalenbildungszeit wird weiter gefittet und gespeichert, aber nicht gezeigt.
     fig, axes = plt.subplots(1, 2, figsize=(12, 5))
-    n_line = np.geomspace(density.min() / 1.5, density.max() * 1.5, 200)
-    for ax, key, unit, label in ((axes[0], "radius", "pc", "Schalenbildungsradius $R_{sf}$ (pc)"),
-                                 (axes[1], "time", "kyr", "Schalenbildungszeit $t_{sf}$ (kyr)")):
-        values = np.array([r[f"{key}_{unit}"] for r in rows])
-        errors = np.array([r[f"{key}_err_{unit}"] for r in rows])
-        ax.errorbar(density, values, yerr=errors, fmt="o", color="C0", ms=6, capsize=3,
+    radius = np.array([r["radius_pc"] for r in rows])
+    radius_err = np.array([r["radius_err_pc"] for r in rows])
+    f = fits["radius"]
+    for ax, logarithmic in ((axes[0], True), (axes[1], False)):
+        n_line = (np.geomspace(density.min() / 1.5, density.max() * 1.5, 300) if logarithmic
+                  else np.linspace(0.8 * density.min(), 1.05 * density.max(), 600))
+        ax.errorbar(density, radius, yerr=radius_err, fmt="o", color="C0", ms=6, capsize=3,
                     label="Simulation (Heißgasmassen-Maximum)", zorder=3)
-        f = fits[key]
-        symbol = "R_{sf}" if key == "radius" else "t_{sf}"
         ax.plot(n_line, f["prefactor"] * n_line ** f["exponent"], "-", color="C0",
-                label=(f"Fit: ${symbol} = {f['prefactor']:.3g}\\,\\mathrm{{{unit}}}\\;n^{{{f['exponent']:.3f}"
+                label=(f"Fit: $R_{{sf}} = {f['prefactor']:.3g}\\,\\mathrm{{pc}}\\;n^{{{f['exponent']:.3f}"
                        f"\\pm{f['exponent_err']:.3f}}}$"))
         for name, lit in LITERATURE.items():
-            prefactor, exponent = lit[key]
+            prefactor, exponent = lit["radius"]
             ax.plot(n_line, prefactor * n_line ** exponent, lit["ls"], color="0.35",
-                    label=f"{name}: ${prefactor:g}\\,\\mathrm{{{unit}}}\\;n^{{{exponent:g}}}$")
-        ax.set(xscale="log", yscale="log", xlabel="Wasserstoffdichte $n_H$ (cm$^{-3}$)", ylabel=label)
-        ax.xaxis.set_major_formatter(FormatStrFormatter("%g"))
-        ax.xaxis.set_minor_formatter(NullFormatter())
-        ax.yaxis.set_major_formatter(FormatStrFormatter("%g"))
-        # Zwischenwerte nur bei 2, 3 und 5 beschriften, sonst überlappen sie.
-        ax.yaxis.set_minor_formatter(FuncFormatter(
-            lambda v, _: f"{v:g}" if round(v / 10 ** np.floor(np.log10(v)), 6) in (2, 3, 5) else ""))
-        ax.tick_params(which="minor", labelsize=7)
+                    label=f"{name}: ${prefactor:g}\\,\\mathrm{{pc}}\\;n^{{{exponent:g}}}$")
+        ax.set(xlabel="Wasserstoffdichte $n_H$ (cm$^{-3}$)", ylabel="Schalenbildungsradius $R_{sf}$ (pc)")
+        if logarithmic:
+            ax.set(xscale="log", yscale="log", title="doppelt logarithmisch")
+            ax.xaxis.set_major_formatter(FormatStrFormatter("%g"))
+            ax.xaxis.set_minor_formatter(NullFormatter())
+            ax.yaxis.set_major_formatter(FormatStrFormatter("%g"))
+            # Zwischenwerte nur bei 2, 3 und 5 beschriften, sonst überlappen sie.
+            ax.yaxis.set_minor_formatter(FuncFormatter(
+                lambda v, _: f"{v:g}" if round(v / 10 ** np.floor(np.log10(v)), 6) in (2, 3, 5) else ""))
+            ax.tick_params(which="minor", labelsize=7)
+        else:
+            ax.set(xlim=(-0.02 * density.max(), 1.05 * density.max()), ylim=(0, 1.15 * radius.max()),
+                   title="lineare Achsen")
         ax.grid(True, which="both", alpha=0.25)
         ax.legend(fontsize=8)
-    fig.suptitle("Gemessene Schalenbildung gegen die Dichte (10⁵¹ erg, Schure-CIE-Cooling, 128³, L = 4 R_sf)")
+    fig.suptitle("Gemessener Schalenbildungsradius gegen die Dichte (10⁵¹ erg, Schure-CIE-Cooling, 128³, L = 4 R_sf)")
     fig.tight_layout()
 
     pdf = _free_path(args.output or args.data_dir[-1] / "shell_formation_vs_density.pdf")

@@ -390,8 +390,9 @@ Mindestabstand von einer Zellbreite.
 ```
 
 **Schalenbildung gegen die Dichte (09.12.2026).**
-`plot_shell_formation_vs_density` trägt die gemessenen `R_sf` und `t_sf`
-log-log gegen n_H auf, fittet je ein Potenzgesetz und zeigt die Kim-&-Ostriker-
+`plot_shell_formation_vs_density` trägt den gemessenen `R_sf` gegen n_H auf
+(links log-log, rechts linear), fittet Potenzgesetze für `R_sf` und `t_sf`
+(nur `R_sf` wird geplottet) und zeigt die Kim-&-Ostriker-
 Beziehungen (analytisch und numerisch). Ergebnis für den einheitlichen
 4-Zellen-Datensatz: `R_sf ≈ 18,4 pc · n^−0,437`, `t_sf ≈ 26,0 kyr · n^−0,598`.
 
