@@ -2865,3 +2865,9 @@ Dieses Protokoll dokumentiert den wesentlichen Arbeitsverlauf des Praktikums und
 - n_H = 0,5 cm⁻³ (`compgpu8` GPU 2) `complete` um ≈ 20:34 MEZ, Laufzeit ≈ 70 min, Returncode 0, Boxrand ungestört, Schalenbildung `measured`.
 - Vorläufig (Endauswertung nach Abschluss aller 256³-Läufe): t_sf = 40,26 kyr, R_sf = 25,04 pc (128³: 38,93 kyr / 24,57 pc; 64³: 34,94 kyr / 24,57 pc). Änderung von t_sf: 64→128 +11,4 %, 128→256 +3,4 % – deutlich kleiner, Hinweis auf beginnende Konvergenz (nur ein Fall).
 - Die frei gewordene GPU 2 auf `compgpu8` wurde sofort von einem anderen Nutzer belegt; der Warteprozess für 50 cm⁻³ auf `compgpu8` wartet weiter. Kein neuer Start.
+
+## 2026-12-09 – 256³: 1 cm⁻³ abgeschlossen, 10 cm⁻³ gestartet (Claude)
+
+- n_H = 1 cm⁻³ (`compgpu9` GPU 5) `complete` ≈ 20:36 MEZ (≈ 73 min), Returncode 0, Rand ungestört. Vorläufig t_sf = 27,50 kyr, R_sf = 18,72 pc (128³: 26,60 / 18,36; 64³: 23,87 / 18,36). t_sf: 64→128 +11,4 %, 128→256 +3,4 % – gleiches Muster wie bei 0,5 cm⁻³.
+- Die frei gewordene GPU 5 auf `compgpu9` übernahm sofort der Warteprozess für n_H = 10 cm⁻³ (Start 20:36:14 MEZ). Wartende für 10 auf `compgpu7` und `compgpu11` beendet.
+- Nachgereiht: 50 auf `compgpu9` und `compgpu11` (wartet nun auf compgpu8, 9, 11, 12); 100 auf `compgpu7` (wartet auf compgpu7, 10, 14).

@@ -44,7 +44,35 @@
       "input": "nh10_schure_medium.npz",
       "output": "nh10_schure_supernova.npz",
       "log": "nh10_schure.log",
-      "status": "prepared"
+      "status": "running",
+      "command": [
+        "/export/home/bgschwen/micromamba/envs/pde/bin/python",
+        "-u",
+        "/export/home/bgschwen/supernovae-thesis/Praktikum_Datenzubereitung/measure_homogeneous_shell_formation.py",
+        "--input",
+        "/export/home/bgschwen/supernovae-thesis/Praktikum_Datenzubereitung/sedov_scaled_shell_formation_20261209_grid256/nh10/nh10_schure_medium.npz",
+        "--output",
+        "/export/home/bgschwen/supernovae-thesis/Praktikum_Datenzubereitung/sedov_scaled_shell_formation_20261209_grid256/nh10/nh10_schure_supernova.npz",
+        "--fd-riemann",
+        "--physical-explosion-energy-erg",
+        "1e+51",
+        "--explosion-radius",
+        "0.03125",
+        "--smoothing-cells",
+        "4.0",
+        "--cfl",
+        "0.1",
+        "--duration",
+        "0.006437027011579672",
+        "--num-snapshots",
+        "72",
+        "--phase-two-cooling-method",
+        "implicit",
+        "--save-invalid"
+      ],
+      "host": "compgpu9",
+      "cuda_visible_devices": 5,
+      "start_utc": "2026-12-09T19:36:14.562881+00:00"
     }
   ]
 }
