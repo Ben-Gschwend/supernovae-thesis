@@ -87,6 +87,8 @@ def main() -> None:
                         help="GIF-Pfad (Standard: <letzter data-dir>/sedov_shock_radii_points_fit.gif).")
     parser.add_argument("--min-radius-cells", type=float, default=6.0)
     parser.add_argument("--smoothness", type=float, default=5.0)
+    parser.add_argument("--final-pdf-only", action="store_true",
+                        help="Nur das letzte Bild der Animation als Vektor-PDF speichern (kein GIF/PNG/JSON).")
     args = parser.parse_args()
 
     selected = {}
@@ -127,8 +129,11 @@ def main() -> None:
     if not runs:
         raise ValueError("Keine abgeschlossenen Läufe mit Cooling gefunden.")
 
-    gif = _free_path(args.output or args.data_dir[-1] / "sedov_shock_radii_points_fit.gif")
+    base = args.output or args.data_dir[-1] / "sedov_shock_radii_points_fit.gif"
+    gif = _free_path(base)
     png = _free_path(gif.with_suffix(".png"))
+    # Im PDF-only-Modus wird kein GIF geschrieben; Name daher vom Basisnamen ableiten.
+    pdf = _free_path((base if args.final_pdf_only else gif).with_suffix(".pdf"))
     table = _free_path(gif.with_name(gif.stem + "_parameters.json"))
 
     fig, ax = plt.subplots(figsize=(10, 6))
@@ -173,10 +178,17 @@ def main() -> None:
         stamp.set_text(f"t = {now:.1f} kyr")
         return [*points, *fits, *markers, stamp]
 
+    if args.final_pdf_only:
+        update(max_time)  # entspricht dem letzten GIF-Bild (frames enden bei max_time)
+        fig.savefig(pdf)
+        plt.close(fig)
+        print(f"Gespeichert: {pdf}")
+        return
     frames = np.linspace(0, max_time, max(len(run["time"]) for run in runs))
     FuncAnimation(fig, update, frames=frames, interval=100, blit=False).save(gif, writer=PillowWriter(fps=10))
     update(max_time)
     fig.savefig(png, dpi=150)
+    fig.savefig(pdf)
     plt.close(fig)
 
     table.write_text(json.dumps({"data_dirs": [str(d) for d in args.data_dir], "model": "R = A (t/t_b)^a1 [1+(t/t_b)^s]^((a2-a1)/s)",
@@ -188,7 +200,7 @@ def main() -> None:
               f"{f['shell_formation_time_kyr']} | {f['slope_early']:.3f} ± {f['slope_early_err']:.3f} | "
               f"{f['slope_late']:.3f} ± {f['slope_late_err']:.3f} | {f['reduced_chi2']:.2f} | "
               f"{f['num_points_fitted']}/{f['num_points_total']}")
-    print(f"Gespeichert: {gif}, {png}, {table}")
+    print(f"Gespeichert: {gif}, {png}, {pdf}, {table}")
 
 
 if __name__ == "__main__":

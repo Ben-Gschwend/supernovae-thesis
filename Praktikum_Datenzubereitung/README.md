@@ -403,6 +403,9 @@ JAX_PLATFORMS=cpu /export/home/bgschwen/micromamba/envs/pde/bin/python \
   --data-dir Praktikum_Datenzubereitung/sedov_scaled_shell_formation_20261209_2p5x
 ```
 
+Neben GIF, PNG und JSON wird das letzte Bild als Vektor-PDF gespeichert;
+mit `--final-pdf-only` entsteht nur dieses PDF.
+
 Mehrere Ordner sind möglich; ein später genannter ersetzt Fälle gleicher
 Dichte. Einheitlicher 4-Zellen-Datensatz für 2,5 `t_sf`:
 

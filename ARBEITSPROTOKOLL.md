@@ -2701,3 +2701,9 @@ Dieses Protokoll dokumentiert den wesentlichen Arbeitsverlauf des Praktikums und
 
 - **Entscheidung des Nutzers:** Claude committet und pusht künftig nach jedem abgeschlossenen Arbeitsschritt (Repository öffentlich auf GitHub). Große Simulationsdaten (NPZ, teils > 1 GB; GitHub-Grenze 100 MB) und themenfremde Dateien (ältere Pilotskripte, Setup-PDFs, SILCC-Paper, November-GIF-Ordner) werden auf Nutzerwunsch nicht versioniert.
 - **Versioniert:** Für `sedov_homogeneous_nh_sweep_20261208`, `..._retry1`, `sedov_scaled_shell_formation_20261209`, `..._2p5x` und `..._2p5x_inj4cells` jeweils `manifest.json` sowie alle vorhandenen GIF/PNG-Bilder und Fitparameter-JSONs. NPZ-Dateien und Logs bleiben lokal.
+
+## 2026-12-09 – PDF des letzten GIF-Bildes (Claude)
+
+- **Ziel (Nutzer):** Der Plot am letzten Zeitschritt des kombinierten Punkte-Fit-GIFs als PDF.
+- **Änderung `fit_shock_radii.py`:** Neue Option `--final-pdf-only` speichert nur das letzte Animationsbild (`t = max_time`, identisch mit dem letzten GIF-Frame) als Vektor-PDF; im Normalmodus wird das PDF zusätzlich zu GIF/PNG/JSON geschrieben. Ein Namensfehler (PDF erhielt das Suffix `_1`, weil der Name vom bereits vorhandenen GIF abgeleitet wurde) wurde behoben und die betroffene, gerade erzeugte Datei umbenannt.
+- **Ergebnis:** `Praktikum_Datenzubereitung/sedov_scaled_shell_formation_20261209_2p5x_inj4cells/sedov_shock_radii_points_fit_2p5x_with_inj4cells.pdf` (40 KB, t = 390,3 kyr; gleiche Daten und Fits wie das GIF). CPU, keine GPU.
