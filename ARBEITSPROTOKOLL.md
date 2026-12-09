@@ -2887,3 +2887,9 @@ Dieses Protokoll dokumentiert den wesentlichen Arbeitsverlauf des Praktikums und
 
 - n_H = 10 cm⁻³ (`compgpu9` GPU 5) `complete` 21:48 MEZ (≈ 72 min), Rand ungestört. Vorläufig t_sf = 7,49 kyr, R_sf = 6,98 pc (128³: 6,72 / 6,71; 64³: 5,69 / 6,44). t_sf: 64→128 +18 %, 128→256 **+11,5 %** – hier deutlich schwächere Konvergenz als bei 0,5 und 1 cm⁻³ (je +3,4 %).
 - Korrektur zum vorigen Eintrag: Das dort genannte Ende 22:15–22:30 MEZ war zu früh geschätzt. Stand 21:48 MEZ: 5 → 69,5 %, 50 → 28,5 %, 100 → 79 %; Ende grob 22:15 (100), 22:30 (5) und ≈ 0:30 MEZ (50) (Hochrechnung).
+
+## 2026-12-09 – 256³: 100 cm⁻³ abgeschlossen (Claude)
+
+- n_H = 100 cm⁻³ (`compgpu9` GPU 6) `complete` 22:00 MEZ (≈ 75 min), Rand ungestört. Vorläufig t_sf = 1,893 kyr, R_sf = 2,55 pc (128³: 1,602 / 2,45; 64³: 1,384 / 2,45). t_sf: 64→128 +15,8 %, 128→256 **+18,2 %** – **keine Konvergenz erkennbar**, die Änderung wächst sogar.
+- Zwischenbild (vorläufig, 5 von 7): 0,5 und 1 cm⁻³ konvergieren (+11 % → +3 %), 0,1 nicht monoton (±3 %), 10 und 100 cm⁻³ nicht konvergiert (+18 → +12 %, +16 → +18 %). Hypothese (ungeprüft): Bei hohen Dichten ist die Kühlzone hinter dem Schock im Verhältnis zu Δx = R_sf/64 schlechter aufgelöst, oder die Einbringung (Radius R_sf/8, vor Schalenbildung im Verhältnis zur Kühlzeit) beeinflusst den Zeitpunkt. In der Endauswertung prüfen.
+- Läuft noch: 5 (77 %), 50 (42 %).
