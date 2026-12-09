@@ -2850,3 +2850,18 @@ Dieses Protokoll dokumentiert den wesentlichen Arbeitsverlauf des Praktikums und
 - n_H = 5 cm⁻³ auf `compgpu9` GPU 0 (A100) um 19:52:33 MEZ übernommen (`.claim`). Wartende für 5 auf `compgpu8` und `compgpu10` beendet.
 - Nachgereiht: 10 auf `compgpu9` (wartet nun auf compgpu7, 9, 11); 50 auf `compgpu8` (wartet auf compgpu8, 12); 100 auf `compgpu10` (wartet auf compgpu10, 14).
 - Fortschritt 19:53 MEZ: 0,5 → 26 %, 1 → 24,5 %, 0,1 → 14,5 % (≈ 30 min je 25 % → grob 2 h pro Lauf auf A100; Schätzung).
+
+## 2026-12-09 – Codex-Chat in separater Zellij-Sitzung für ChatGPT Desktop vorbereitet
+
+- **Ziel:** Einen Codex-Chat im Projekt über die ChatGPT-Desktop-App am Projektserver erreichbar und bedienbar machen.
+- **Prüfung:** Projektregeln und `Praktikum_Datenzubereitung/README.md` gelesen; Git-Arbeitsbaum enthielt bereits umfangreiche ungetrackte Versuchsdaten, die unangetastet blieben. Installiert ist Codex CLI 0.175.0. Die offizielle Dokumentation beschreibt Desktop-Zugriff auf SSH-Projekte: ChatGPT Desktop verbindet sich in `Settings > Connections > SSH` mit dem Host und startet Codex dort per SSH. `codex remote-control start/pair` ist ein anderer Remote-Control-Pfad und nicht erforderlich für SSH-Projekte.
+- **Änderung/Laufstatus:** Neue Zellij-Sitzung `codex-desktop-chat` angelegt. Darin läuft Codex interaktiv in `terminal_1`, Arbeitsverzeichnis `/export/home/bgschwen/supernovae-thesis`; der Startbildschirm wurde per `zellij action dump-screen` geprüft. Es wurde keine Simulation und kein GPU-Prozess gestartet.
+- **Blockade/offener Schritt:** Der Versuch, `codex remote-control start` zu starten, wurde von der Sandbox wegen fehlenden Schreibzugriffs auf `/export/home/bgschwen/.codex/app-server-daemon/daemon.lock` abgewiesen. Dieser Daemon ist für die dokumentierte SSH-Projektverbindung ohnehin nicht nötig. Die Desktop-App muss den SSH-Host noch unter `Settings > Connections > SSH` hinzufügen und danach den Projektordner öffnen. Server-FQDN: `compgpu1.iwr.uni-heidelberg.de`; SSH-Benutzer laut bestehender Zellij-Sitzungsanzeige `pq`. Ob bestehende CLI-Sitzungen in der App angezeigt/fortsetzbar sind, ist noch nicht geprüft; gegebenenfalls wird die Desktop-App einen eigenen Chat auf demselben Projektserver öffnen.
+- **Quelle:** [OpenAI-Dokumentation „Remote connections“](https://learn.chatgpt.com/docs/remote-connections), Abschnitt „Connect to an SSH host“.
+- **Nächster Schritt:** Host in der Desktop-App hinzufügen, `/export/home/bgschwen/supernovae-thesis` als Remote-Projekt wählen und prüfen, ob der Nutzer in der App im Projekt chatten kann. Die Zellij-Sitzung bleibt separat verfügbar.
+
+## 2026-12-09 – 256³: erster Lauf abgeschlossen (0,5 cm⁻³) (Claude)
+
+- n_H = 0,5 cm⁻³ (`compgpu8` GPU 2) `complete` um ≈ 20:34 MEZ, Laufzeit ≈ 70 min, Returncode 0, Boxrand ungestört, Schalenbildung `measured`.
+- Vorläufig (Endauswertung nach Abschluss aller 256³-Läufe): t_sf = 40,26 kyr, R_sf = 25,04 pc (128³: 38,93 kyr / 24,57 pc; 64³: 34,94 kyr / 24,57 pc). Änderung von t_sf: 64→128 +11,4 %, 128→256 +3,4 % – deutlich kleiner, Hinweis auf beginnende Konvergenz (nur ein Fall).
+- Die frei gewordene GPU 2 auf `compgpu8` wurde sofort von einem anderen Nutzer belegt; der Warteprozess für 50 cm⁻³ auf `compgpu8` wartet weiter. Kein neuer Start.
