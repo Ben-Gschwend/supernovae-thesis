@@ -137,6 +137,25 @@ Bei Experimenten mindestens dokumentieren:
 - Hardware, Laufzeit und relevante Softwareversionen;
 - verwendete Checkpoints und Auswertungsfenster.
 
+## Gemeinsamer Arbeitsstand für Codex und Claude
+
+- `AGENTS.md`, `CLAUDE.md`, `KONTEXT_FUER_NEUEN_CHAT.md`, `ARBEITSPROTOKOLL.md`,
+  die relevante README sowie Batchmanifeste sind die gemeinsame, persistente
+  Projektquelle für alle Assistenten.
+- Jede wesentliche Änderung, Prüfung, Auswertung, Entscheidung und jeder
+  Laufstatus muss zeitnah im `ARBEITSPROTOKOLL.md` dokumentiert werden. Halte
+  zusätzlich `KONTEXT_FUER_NEUEN_CHAT.md` aktuell, wenn sich der aktuelle
+  Stand, nächste Schritte, offene Entscheidungen oder Schutzregeln ändern.
+- Ändere keine Notizen anderer Assistenten stillschweigend; ergänze
+  chronologisch und verlinke maßgebliche Ergebnisdateien und Manifeste.
+- In Übergaben Fakten, Annahmen, Vorschläge und offene Punkte trennen.
+  Verweise für Vollständigkeit auf die maßgeblichen Quelldateien statt
+  Ergebnisse aus Dateinamen abzuleiten. Keine Zugangsdaten oder Geheimnisse
+  dokumentieren.
+- Änderungen im Arbeitsbaum und deren Zweck vor Eingriffen anderer Assistenten
+  anhand des Git-Status berücksichtigen. Keine fremden oder uncommitteten
+  Änderungen zurücksetzen.
+
 ## Bewertung
 
 Ein einzelner MAE-Wert reicht nicht als Erfolgsnachweis. Wenn passend,
@@ -185,9 +204,9 @@ Daten, Tests oder Quellen belegt ist.
 - Falls VS Code scheinbar hängt: zuerst die letzte Konsolenausgabe prüfen, keine zweite Simulation parallel starten und nach erfolgreichem Speichern das Matplotlib-Fenster schließen. Ein fehlendes neues GIF deutet eher auf eine Unterbrechung während `time_integration(...)` oder `movie.save(...)` hin als auf `plt.show()`.
 - Vor einem neuen Lauf keine wertvollen Ergebnisdateien löschen oder überschreiben. Bei Problemen zuerst die vollständige Fehlermeldung und die letzte Konsolenausgabe sichern.
 
-## Aktueller geplanter 256er-Sedov-Vergleich (2026-10-30)
+## Historisch geplanter 256er-Sedov-Vergleich (2026-10-30)
 
-- `Praktikum_Datenzubereitung/Supernovae_1D.py` und `Praktikum_Datenzubereitung/Supernovae_3D.py` verwenden derzeit `num_cells=256`, `num_snapshots=60`, `t_end=0.1`, `C_cfl=0.4`, `gamma=5/3` und `E_expl=1.0`.
+- Für den damaligen 256er-Plan waren `num_cells=256`, `num_snapshots=60`, `t_end=0.1`, `C_cfl=0.4`, `gamma=5/3` und `E_expl=1.0` vorgesehen. Am 08.12.2026 stehen beide Skripte und ihre Ausgabepfade auf 128 Zellen pro Achse. Die folgenden Startbefehle starten den jeweiligen aktuellen Skriptstand. Für einen 256er-Lauf sind Auflösung und Ausgabepfade vorher zu prüfen.
 - Die vorgesehenen Ausgabedateien sind `Praktikum_Datenzubereitung/supernova_1d_profiles_256cells.gif` beziehungsweise `Praktikum_Datenzubereitung/supernova_3d_radial_profiles_256cells.gif`; die zugehörigen Profildaten werden als `.npz` mit demselben Basisnamen gespeichert.
 - CPU-only-Start aus dem Projekt-Hauptverzeichnis:
 
@@ -209,5 +228,26 @@ Daten, Tests oder Quellen belegt ist.
 - Nach erfolgreichen Läufen lautet der Vergleichsbefehl:
 
   ```bash
-  /export/home/bgschwen/micromamba/envs/pde/bin/python compare_sedov_profiles.py --one-d Praktikum_Datenzubereitung/supernova_1d_profiles_256cells.npz --three-d Praktikum_Datenzubereitung/supernova_3d_radial_profiles_256cells.npz --analytic Praktikum_Datenzubereitung/sedov_analytic_profiles.npz --output Praktikum_Datenzubereitung/sedov_1d256_3d256_comparison.gif
+  /export/home/bgschwen/micromamba/envs/pde/bin/python -m Praktikum_Datenzubereitung.compare_sedov_profiles --one-d Praktikum_Datenzubereitung/supernova_1d_profiles_256cells.npz --three-d Praktikum_Datenzubereitung/supernova_3d_radial_profiles_256cells.npz --analytic Praktikum_Datenzubereitung/sedov_analytic_profiles.npz --output Praktikum_Datenzubereitung/sedov_1d256_3d256_comparison.gif
   ```
+
+## Aktueller Dichtevergleich des Schockradius (2026-12-08)
+
+- Übergeordnetes Ziel ist die Bestimmung einer geeigneten physikalischen Zellbreite Δx in pc pro Zelle je Wasserstoffdichte. Der Nutzer möchte die Boxseitenlänge als 3 oder 4 Schalenbildungsradien wählen und durch die Zellzahl pro Achse teilen. Die Wahl des Faktors bleibt offen und hängt vom Zeitfenster ab. Die Auflösung ist mit einer Gitterstudie zu prüfen.
+- Für den homogenen Vergleich den vom Nutzer ausgewählten **Originalcode des 20er-Mach-Sweeps** aus `.venv/mach-sweep-original/` verwenden. Der dort gesicherte Astronomix-Quellbaum enthält die lokale Ergänzung, die in der damaligen Installation vorhanden war.
+- Je ein Lauf mit und ohne Cooling für vier Wasserstoffdichten von 0,1, 1, 10 und 100 cm⁻³. Das Laufverzeichnis enthält das Manifest mit Eingaben, Zeitfenster und weiteren Parametern. Die [README](Praktikum_Datenzubereitung/README.md#homogener-dichtevergleich-mit-dem-originalcode-des-mach-sweeps) beschreibt den Laufpfad.
+- Vor einem Start die historische Startregel in dieser Datei, die konkrete GPU-Freigabe und den aktuellen Status im Batchmanifest beachten. Für wissenschaftliche Aussagen die verifizierten Resultate und den protokollierten Prüfstatus verwenden.
+- Für den Batch vom 08.12.2026 gab der Nutzer den Parallelstart auf `compgpu1` mit `autocvd` frei. Vor einem weiteren Start den Status im Manifest des erfolgreichen Startversuchs `sedov_homogeneous_nh_sweep_20261208_retry1` prüfen.
+- Die geometrische Prüfung des thermischen Tanh-Eintrags der homogenen Sedov-Folgeläufe liegt im Arbeitsprotokoll vom 08.12.2026 und in der README. Der nominale Radius von 3 pc bedeutet keine Ein-Zellen-Injektion: Das Profil wird über alle Zellen auf die Gesamtenergie normiert, und das Zentrum des 128³-Gitters liegt zwischen acht Zellen. Bei den geplanten Boxen 100 / 178,3 / 237,8 pc tragen die stärksten Einzelzellen etwa 0,24 / 0,59 / 0,76 % der Energie. `smoothing-cells=2` bewirkt aber eine mit der Zellbreite anwachsende physikalische Glättung. Eine reine Auflösungsstudie muss nominalen Radius und Glättungsbreite physikalisch konstant halten oder ihren Einfluss separat untersuchen. Die statische Profilprüfung bestätigt keine Solverkonvergenz.
+
+## Dichteabhängige Boxen für die Schalenbildung (2026-12-09)
+
+- Für den neuen Batch ist der Boxfaktor auf 4 festgelegt. Bei einem Schalenbildungsradius von 50 pc ergeben sich eine Boxseitenlänge von 200 pc und bei 128 Zellen pro Achse 1,5625 pc pro Zelle. Die Endzeit beträgt `1,25 t_sf` und wird pro Dichte mit der Zeitskalierung ihrer Box in Codeeinheiten umgerechnet.
+- Der erste Batch `sedov_scaled_shell_formation_20261209` verwendet weiterhin `1,25 t_sf`. Für einen getrennten Folgebatch hat der Nutzer `2,5 t_sf` gewählt; der Standard von `prepare-scaled` ist dafür auf 2,5 gesetzt. Simulationen nur mit ausdrücklicher Startfreigabe ausführen; Startkommandos stehen in der README.
+- Ausnahme mit ausdrücklicher Freigabe am 09.12.2026: Der 2,5-`t_sf`-Batch `sedov_scaled_shell_formation_20261209_2p5x` wurde um 13:37 Uhr MEZ mit sieben parallelen Jobs auf GPUs 3 bis 9 gestartet. Vor einem weiteren Batchstatus die Manifestdatei und Einzellogs prüfen; laufende Jobs nicht erneut starten.
+- `Praktikum_Datenzubereitung/sedov_scaled_shell_formation_20261209/manifest.json` enthält die vorbereiteten sieben Cooling-Fälle. Für 0,1 / 0,5 / 1 / 5 / 10 / 50 / 100 cm⁻³ werden zunächst Literaturwerte von Kim & Ostriker für die Boxen und Endzeiten verwendet. Der Originalsolver wird über den neuen Diagnosepfad mit 3D-Heißgasmasse und radialem Dichteprofil aufgerufen.
+- Auf ausdrücklichen Nutzerauftrag wurde genau dieser Batch am 09.12.2026 um 11:45 Uhr MEZ auf `compgpu1` parallel gestartet. Er läuft in der Zellij-Sitzung `codex-chat`, Pane `terminal_3` (`sedov-7-scaled`). `autocvd` hat den sieben aufsteigend sortierten Dichten die GPUs 3 bis 9 zugeteilt. Vor einem weiteren Start den Status im Batchmanifest und die Lauf-Logs prüfen.
+- Für feste Referenzradien und andere Zellzahlen pro Achse `prepare-scaled --cells` verwenden. Ein abgeschlossenes Manifest mit gültigen Messungen kann per `--reference-manifest` die Literaturreferenz ersetzen. Der manuelle Startbefehl steht im Abschnitt [Dichteabhängige Boxen](Praktikum_Datenzubereitung/README.md#dichteabhängige-boxen-für-die-schalenbildung).
+- **Neue Einbringungsregel (Nutzerentscheidung 09.12.2026, umgesetzt von Claude):** Einbringungsradius und Tanh-Glättung werden in Zellen festgelegt, ohne pc-Obergrenze: `prepare-scaled --injection-cells 4 --smoothing-cells 2` (Standard). Bei `L = 4 R_sf` und 128 Zellen entspricht das `R_sf/8` bzw. `R_sf/16` für jede Dichte. Die Batches `..._20261209` und `..._2p5x` nutzten noch `min(3 pc, R_sf/8)`; das betrifft nur 0,1 und 0,5 cm⁻³ (1,6 bzw. 3,2 Zellen Radius). Bei Gitterstudien mit anderem `--cells` die Zellzahlen proportional anpassen, falls die pc-Größe konstant bleiben soll.
+- Der Wiederholungsbatch `sedov_scaled_shell_formation_20261209_2p5x_inj4cells` (0,1 und 0,5 cm⁻³, 2,5 `t_sf`, 4-Zellen-Regel) wurde am 09.12.2026 um 15:48 MEZ mit Nutzerfreigabe auf GPUs 8 und 9 gestartet, losgelöst per `setsid nohup` (kein Zellij-Pane). Status im Manifest prüfen, nicht erneut starten.
+- Der alte 0,1-cm⁻³-Fall des `..._2p5x`-Batches wurde um 16:30 MEZ bei 93 % extern beendet (kein Ergebnis, Manifest `aborted`) und wird auf Nutzerentscheidung nicht neu gestartet.

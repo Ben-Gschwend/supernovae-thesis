@@ -1,0 +1,195 @@
+"""Schockradien als Punkte je Snapshot darstellen und ein gebrochenes Potenzgesetz anpassen.
+
+Ergänzt ``plot_homogeneous_shock_radii`` (das unverändert bleibt): Statt einer
+Linie wird jeder gespeicherte Zeitpunkt als Punkt gezeigt; dazu kommt je Dichte
+ein Fit des geglättet gebrochenen Potenzgesetzes
+
+    R(t) = A (t/t_b)^a1 [1 + (t/t_b)^s]^((a2 - a1)/s),
+
+mit früher Steigung ``a1`` (Sedov–Taylor: 0,4), später Steigung ``a2``
+(pressure-driven snowplow: 2/7) und Knickzeit ``t_b``. Die Glättung ``s`` ist
+fest. Gefittet wird in log R. Die gespeicherten Radien sind ganzzahlige
+Vielfache der Zellbreite; als Unsicherheit dient die Standardabweichung der
+Rundung, Δx/√12. Punkte mit R < ``--min-radius-cells`` Zellen (Einbringungsbereich)
+werden nicht gefittet, aber angezeigt.
+
+Nur Fälle mit Status ``complete`` und Cooling werden verwendet; andere werden
+mit Hinweis übersprungen. Es werden nur vorhandene NPZ-Dateien gelesen (CPU).
+
+Mehrere ``--data-dir`` sind möglich: Ein später genannter Ordner ersetzt Fälle
+gleicher Dichte aus früher genannten (z. B. Wiederholungsläufe mit anderer
+Einbringung). Die Herkunft jedes Falls steht in der Parameterdatei.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import numpy as np
+from matplotlib.animation import FuncAnimation, PillowWriter
+from scipy.optimize import curve_fit
+
+from .physikalische_einheiten import HYDROGEN_MASS_G, PARSEC_CM
+from .sedov_analytic import sedov_energy_constant
+
+
+def broken_power_law(t, amplitude, t_break, slope_early, slope_late, smoothness):
+    x = t / t_break
+    return amplitude * x**slope_early * (1.0 + x**smoothness) ** ((slope_late - slope_early) / smoothness)
+
+
+def _free_path(path: Path) -> Path:
+    output, index = path, 1
+    while output.exists():
+        output = path.with_name(f"{path.stem}_{index}{path.suffix}")
+        index += 1
+    return output
+
+
+def fit_run(time, radius, dx, t_guess, min_radius_cells, smoothness):
+    use = np.isfinite(radius) & (time > 0) & (radius >= min_radius_cells * dx)
+    t, r = time[use], radius[use]
+    sigma_log = (dx / np.sqrt(12.0)) / r
+
+    def model(log_t, log_a, log_tb, a1, a2):
+        return np.log(broken_power_law(np.exp(log_t), np.exp(log_a), np.exp(log_tb), a1, a2, smoothness))
+
+    guess_tb = t_guess if np.isfinite(t_guess) else np.median(t)
+    guess_a = np.interp(guess_tb, t, r)
+    p0 = [np.log(guess_a), np.log(guess_tb), 0.4, 0.29]
+    bounds = ([-np.inf, np.log(t.min()), 0.0, 0.0], [np.inf, np.log(t.max()), 1.0, 1.0])
+    popt, pcov = curve_fit(model, np.log(t), np.log(r), p0=p0, sigma=sigma_log,
+                           absolute_sigma=True, bounds=bounds, maxfev=20000)
+    perr = np.sqrt(np.diag(pcov))
+    residual = (np.log(r) - model(np.log(t), *popt)) / sigma_log
+    amplitude, t_break = np.exp(popt[0]), np.exp(popt[1])
+    return {
+        "amplitude_pc": float(amplitude), "amplitude_err_pc": float(amplitude * perr[0]),
+        "t_break_kyr": float(t_break), "t_break_err_kyr": float(t_break * perr[1]),
+        "slope_early": float(popt[2]), "slope_early_err": float(perr[2]),
+        "slope_late": float(popt[3]), "slope_late_err": float(perr[3]),
+        "smoothness_fixed": smoothness,
+        "num_points_fitted": int(use.sum()), "num_points_total": int(np.isfinite(radius).sum()),
+        "min_radius_cells": min_radius_cells, "sigma_model": "dx/sqrt(12) in R, gefittet in log R",
+        "reduced_chi2": float(np.sum(residual**2) / max(use.sum() - 4, 1)),
+        "fit_time_range_kyr": [float(t.min()), float(t.max())],
+    }
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--data-dir", type=Path, nargs="+", required=True,
+                        help="Batchordner; spätere ersetzen Fälle gleicher Dichte aus früheren.")
+    parser.add_argument("--output", type=Path,
+                        help="GIF-Pfad (Standard: <letzter data-dir>/sedov_shock_radii_points_fit.gif).")
+    parser.add_argument("--min-radius-cells", type=float, default=6.0)
+    parser.add_argument("--smoothness", type=float, default=5.0)
+    args = parser.parse_args()
+
+    selected = {}
+    energies = set()
+    for data_dir in args.data_dir:
+        manifest = json.loads((data_dir / "manifest.json").read_text(encoding="utf-8"))
+        energies.add(float(manifest.get("explosion_energy_erg", 1.0e51)))
+        for case in manifest["runs"]:
+            if not case["cooling"]:
+                continue
+            if case["status"] != "complete":
+                print(f"Überspringe {data_dir.name}/{case['id']} (Status {case['status']}).")
+                continue
+            density = float(case["hydrogen_number_density_cm3"])
+            if density in selected:
+                print(f"n_H={density:g}: {selected[density][0].name} ersetzt durch {data_dir.name}.")
+            selected[density] = (data_dir, case)
+    if len(energies) != 1:
+        raise ValueError(f"Unterschiedliche Explosionsenergien in den Manifesten: {energies}")
+    energy_erg = energies.pop()
+    runs = []
+    for density in sorted(selected):
+        data_dir, case = selected[density]
+        with np.load(data_dir / case["output"], allow_pickle=False) as data:
+            time, radius = np.asarray(data["time_kyr"], float), np.asarray(data["shock_radius_pc"], float)
+        shell = case.get("shell_formation") or {}
+        shell = shell if shell.get("status") == "measured" else None
+        dx = float(case["cell_width_pc"])
+        fit = fit_run(time, radius, dx, shell["time_kyr"] if shell else np.nan,
+                      args.min_radius_cells, args.smoothness)
+        fit.update({"id": case["id"], "source_dir": str(data_dir), "hydrogen_number_density_cm3": density,
+                    "cell_width_pc": dx, "explosion_radius_pc": case.get("explosion_radius_pc"),
+                    "explosion_radius_cells": case["explosion_radius_pc"] / dx if "explosion_radius_pc" in case else None,
+                    "shell_formation_time_kyr": shell["time_kyr"] if shell else None,
+                    "shell_formation_radius_pc": shell["radius_pc"] if shell else None})
+        runs.append({"density": density, "time": time, "radius": radius, "shell": shell, "fit": fit,
+                     "label": f"nH={density:g} cm⁻³, Cooling"})
+    if not runs:
+        raise ValueError("Keine abgeschlossenen Läufe mit Cooling gefunden.")
+
+    gif = _free_path(args.output or args.data_dir[-1] / "sedov_shock_radii_points_fit.gif")
+    png = _free_path(gif.with_suffix(".png"))
+    table = _free_path(gif.with_name(gif.stem + "_parameters.json"))
+
+    fig, ax = plt.subplots(figsize=(10, 6))
+    colors = plt.get_cmap("tab10").colors
+    max_time = max(run["time"][-1] for run in runs)
+    beta = sedov_energy_constant(gamma=5.0 / 3.0)
+    points, fits, markers = [], [], []
+    for i, run in enumerate(runs):
+        points.append(ax.plot([], [], "o", color=colors[i], ms=3, label=run["label"])[0])
+        fits.append(ax.plot([], [], "-", color=colors[i], lw=1.5)[0])
+        markers.append(ax.plot([], [], "D", color=colors[i], mec="k", ms=6)[0])
+        rho0 = 1.4 * HYDROGEN_MASS_G * run["density"]
+        t_kyr = np.linspace(0.0, max_time, 240)
+        t_s = t_kyr * 1.0e3 * 365.25 * 24.0 * 3600.0
+        ax.plot(t_kyr, beta * (energy_erg * t_s**2 / rho0) ** 0.2 / PARSEC_CM, color=colors[i], ls="--",
+                lw=1.0, alpha=0.6, label=f"Sedov–Taylor nH={run['density']:g} cm⁻³ (adiabatisch)")
+    ax.plot([], [], "k-", lw=1.5, label=(
+        "Fit: $R(t) = A\\,(t/t_b)^{a_1}\\,[1 + (t/t_b)^{s}]^{(a_2 - a_1)/s}$, "
+        f"$s = {args.smoothness:g}$"))
+    ax.plot([], [], "kD", ms=6, label="gemessene Schalenbildung")
+    radii = np.concatenate([run["radius"] for run in runs])
+    ax.set(xlim=(0, max_time), ylim=(0, 1.05 * np.nanmax(radii)),
+           xlabel="Zeit seit Explosion (kyr)", ylabel="Schockradius (pc)",
+           title="Schockradius je Snapshot (Punkte) mit Fit")
+    ax.grid(True, alpha=0.25)
+    ax.legend(fontsize=7, ncol=2, loc="lower right")
+    stamp = ax.text(0.02, 0.97, "", transform=ax.transAxes, va="top")
+
+    def update(now):
+        for run, pts, line, marker in zip(runs, points, fits, markers, strict=True):
+            end = np.searchsorted(run["time"], now, side="right")
+            pts.set_data(run["time"][:end], run["radius"][:end])
+            f = run["fit"]
+            t_curve = np.linspace(f["fit_time_range_kyr"][0], min(now, run["time"][-1]), 200)
+            visible = now >= f["fit_time_range_kyr"][0]
+            line.set_data(t_curve if visible else [], broken_power_law(
+                t_curve, f["amplitude_pc"], f["t_break_kyr"], f["slope_early"], f["slope_late"],
+                f["smoothness_fixed"]) if visible else [])
+            shell = run["shell"]
+            marker.set_data(*(([shell["time_kyr"]], [shell["radius_pc"]]) if shell and shell["time_kyr"] <= now
+                              else ([], [])))
+        stamp.set_text(f"t = {now:.1f} kyr")
+        return [*points, *fits, *markers, stamp]
+
+    frames = np.linspace(0, max_time, max(len(run["time"]) for run in runs))
+    FuncAnimation(fig, update, frames=frames, interval=100, blit=False).save(gif, writer=PillowWriter(fps=10))
+    update(max_time)
+    fig.savefig(png, dpi=150)
+    plt.close(fig)
+
+    table.write_text(json.dumps({"data_dirs": [str(d) for d in args.data_dir], "model": "R = A (t/t_b)^a1 [1+(t/t_b)^s]^((a2-a1)/s)",
+                                 "fits": [run["fit"] for run in runs]}, indent=2, ensure_ascii=False) + "\n")
+    print("n_H | t_b [kyr] | t_sf gemessen [kyr] | a1 | a2 | chi2_red | Punkte")
+    for run in runs:
+        f = run["fit"]
+        print(f"{f['hydrogen_number_density_cm3']:g} | {f['t_break_kyr']:.3g} ± {f['t_break_err_kyr']:.2g} | "
+              f"{f['shell_formation_time_kyr']} | {f['slope_early']:.3f} ± {f['slope_early_err']:.3f} | "
+              f"{f['slope_late']:.3f} ± {f['slope_late_err']:.3f} | {f['reduced_chi2']:.2f} | "
+              f"{f['num_points_fitted']}/{f['num_points_total']}")
+    print(f"Gespeichert: {gif}, {png}, {table}")
+
+
+if __name__ == "__main__":
+    main()

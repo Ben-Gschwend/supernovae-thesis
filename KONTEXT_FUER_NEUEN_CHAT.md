@@ -1,0 +1,92 @@
+# Projektübergabe Astro-Ai-Lab
+
+**Stand 09.12.2026.** Diese Datei ist eine kompakte Übergabe für einen neuen Chat. Für die vollständige Chronologie `ARBEITSPROTOKOLL.md`, für dauerhafte Arbeitsregeln `AGENTS.md` und für Laufhinweise `Praktikum_Datenzubereitung/README.md` lesen.
+
+**Gemeinsame Nutzung durch Codex und Claude:** Diese Dateien sowie die
+Batchmanifeste sind die gemeinsame Projektquelle. Nach jeder wesentlichen
+Änderung, Prüfung, Auswertung, Entscheidung oder Statusänderung ist das
+`ARBEITSPROTOKOLL.md` chronologisch zu ergänzen. Diese Übergabe ist bei
+Änderungen des aktuellen Stands, der nächsten Schritte oder offener
+Entscheidungen ebenfalls aktuell zu halten. Bestehende Änderungen anderer
+Assistenten bleiben erhalten; keine Geheimnisse dokumentieren. Fakten,
+Annahmen, Vorschläge und offene Punkte klar unterscheiden.
+
+## Projektziel
+
+Mit `astronomix` 3D-Supernovae in turbulenten interstellaren Medien simulieren und später konsistente Anfangs-/Endzustandspaare für ein U-Net erzeugen. Die Simulationen sollen numerisch gültig, physikalisch interpretierbar und transparent mit den späteren Modellvorhersagen vergleichbar sein.
+
+## Aktueller Simulationsstand
+
+### Sieben homogene Läufe mit dichteabhängigen Boxen
+
+- Dichten 0,1 / 0,5 / 1 / 5 / 10 / 50 / 100 cm⁻³. Je ein Lauf mit implizitem Schure-2009-CIE-Cooling, 10⁵¹ erg, 128³ Zellen und Original-FD-Riemann bei CFL 0,1. Die Boxseitenlänge beträgt `4 R_sf`, die Endzeit `1,25 t_sf`. Die erste Runde nutzt Literaturabschätzungen.
+- Die nominalen Tanh-Einbringungsradien betragen 3,000 / 3,000 / 2,825 / 1,437 / 1,074 / 0,546 / 0,408 pc. Der Diagnosepfad ermittelt den Schockradius aus radial gemittelter 3D-Dichte und die Schalenbildungszeit aus dem Maximum der Heißgasmasse oberhalb von 20.000 K.
+- Am 09.12.2026 um 11:45 Uhr MEZ wurden alle sieben Fälle mit Nutzerfreigabe parallel auf `compgpu1` gestartet. `autocvd` wies ihnen in Dichtefolge die GPUs 3 bis 9 zu. Die Zellij-Sitzung heißt `codex-chat`, das Pane `terminal_3` (`sedov-7-scaled`). Maßgeblich für den aktuellen Fortschritt und die Ergebnisse ist das [Batchmanifest](Praktikum_Datenzubereitung/sedov_scaled_shell_formation_20261209/manifest.json).
+
+- **Stand 09.12.2026, ca. 16:40 MEZ:** Erster Batch (1,25 `t_sf`) laut Manifest vollständig (7/7). 2,5-`t_sf`-Batch `..._2p5x`: 6/7 fertig; 0,1 cm⁻³ wurde um 16:30 MEZ bei 93 % extern beendet (ohne Ergebnis, Manifest `aborted`) und wird auf Nutzerentscheidung nicht neu gestartet.
+- **Stand 09.12.2026, 17:15 MEZ:** `..._2p5x_inj4cells` (0,1 und 0,5 cm⁻³) abgeschlossen und gültig. Einheitlicher 4-Zellen-Datensatz für 2,5 `t_sf` = `..._2p5x` (1–100) + `..._2p5x_inj4cells` (0,1; 0,5). Punkte-Fit-GIF: `Praktikum_Datenzubereitung/sedov_scaled_shell_formation_20261209_2p5x_inj4cells/sedov_shock_radii_points_fit_2p5x_with_inj4cells.gif` (Skript `fit_shock_radii.py`). Späte Steigung einheitlich ≈ 0,26; kein Stallradius bis 2,5 `t_sf`.
+- **Neue Einbringungsregel (Nutzerentscheidung 09.12.2026):** Radius 4 Zellen = `R_sf/8`, Glättung 2 Zellen = `R_sf/16`, ohne 3-pc-Obergrenze (`prepare-scaled --injection-cells/--smoothing-cells`). Die bisherigen Batches weichen davon nur bei 0,1 und 0,5 cm⁻³ ab (1,6 bzw. 3,2 Zellen). Wiederholung dieser beiden Dichten mit 2,5 `t_sf` läuft seit 09.12.2026, 15:48 MEZ, mit Nutzerfreigabe in `Praktikum_Datenzubereitung/sedov_scaled_shell_formation_20261209_2p5x_inj4cells/` (0,1 → GPU 8, 0,5 → GPU 9, per `autocvd`, losgelöst per `setsid nohup`). Status im Manifest prüfen, nicht erneut starten.
+
+### Turbulentes Medium und Machzahl-Sweep
+
+- 20 Kombinationen: Dichte `0,1; 1; 10; 100 cm⁻³` × TurbGen-Antriebsgeschwindigkeit `dv = 1; 1,5; 2; 2,5; 3`.
+- 3D-kartesisch, `128³` Zellen, Boxgröße `100 pc`, periodische Ränder, `γ=5/3`, Seed 42, Referenztemperatur `10⁴ K`.
+- Solenoidale TurbGen-Forcierung, `k_min=2`, `k_max=6`, `k_driving=0,6`; FD-Riemann-Solver; Schure-2009-CIE-Cooling mit Temperaturboden `10⁴ K`.
+- Hauptsweep mit CFL=1. Die drei ungültigen Mediumläufe bei Dichte `100 cm⁻³` und `dv=2; 2,5; 3` wurden mit CFL=0,1 wiederholt und waren gültig.
+- `dv` ist die eingestellte Antriebsgeschwindigkeit in Codeeinheiten, keine Machzahl. Eine Codeeinheit entspricht bei dieser Referenzskalierung etwa `11,63 km/s`.
+- Tabelle: räumlich gemittelte lokale Machzahl am Endzeitpunkt `t=2`. Sterne markieren die drei CFL=0,1-Wiederholungen.
+
+| Dichte (cm⁻³) | dv=1 | dv=1,5 | dv=2 | dv=2,5 | dv=3 |
+|---:|---:|---:|---:|---:|---:|
+| 0,1 | 0,75 | 1,20 | 1,70 | 2,40 | 2,97 |
+| 1 | 0,70 | 1,08 | 1,57 | 2,19 | 2,74 |
+| 10 | 0,59 | 0,96 | 1,20 | 1,47 | 1,91 |
+| 100 | 0,71 | 0,48 | 1,17* | 1,76* | 2,21* |
+
+### Supernova-Phase
+
+- Jeweils der gespeicherte Endzustand des turbulenten Mediums ist der Anfangszustand der Supernova-Phase.
+- Einzel-Supernova mit `10⁵¹ erg`, Einbringungsradius `0,03` Codeeinheiten (bei 100-pc-Box etwa `3 pc`), Glättung über 2 Zellen, Dauer `Δt=0,1`.
+- Während der Supernova-Phase ist die Forcierung ausgeschaltet; die Turbulenz stammt aus dem zuvor angetriebenen Medium.
+- FD-Riemann-Solver, Schure-2009-CIE-Cooling implizit integriert, Astronomix-Standard-Positivitätsschutz/Redistribution.
+- Hauptläufe mit CFL=1; ungültige Fälle wurden mit CFL=0,1 erfolgreich wiederholt. Insgesamt sind 20 gültige Mach-Sweep-Supernova-Fälle mit Projekt-GIFs dokumentiert.
+- Die Supernova-NPZ-Ausgabe speichert derzeit zentrale z-Schnitte, keine vollständigen 3D-Endzustände. Diese müssen vor einem Trainingsdatensatz ergänzt werden. U-Net-Training ist noch nicht dokumentiert.
+
+## Historischer homogener Schockradius-Dichtevergleich vom 08.12.2026
+
+- Der Vorlauf verglich die Schockradius-Zeit-Kurven bei 0,1, 1, 10 und 100 cm⁻³, jeweils adiabatisch und mit implizitem Schure-2009-CIE-Cooling. Der Lauf mit Cooling dient dem radiativen Vergleich, der adiabatische Lauf der Sedov–Taylor-Referenz. Für die Folgebox wurde inzwischen `L = 4 R_sf` festgelegt.
+- Für diese acht Läufe hat der Nutzer den **Originalcode des 20er-Mach-Sweeps** gewählt. Das Overlay mit `supernovae_turbolenz.py` und die damalige Astronomix-Installation wurden am 08.12.2026 von `compgpu14` nach `.venv/mach-sweep-original/` kopiert. Das Verzeichnis ist Git-ignoriert.
+- Eingabe war jeweils homogenes, ruhendes Gas bei 10⁴ K, mit `rho_code=p_code=1` und fallspezifischer physikalischer Skalierung. Aus dem Mach-Sweep übernommen wurden 128³ Zellen in 100 pc, periodische Ränder, `γ=5/3`, FD-Riemann und der thermische Tanh-Eintrag von 10⁵¹ erg mit 3 pc nominalem Radius und zwei Glättungszellen. Der Batch verwendete 50 kyr, 120 Ausgaben und CFL 0,1. Die acht Fälle liefen auf je einer von `autocvd` ausgewählten GPU. Anfangsdateien und Laufstatus stehen unter `Praktikum_Datenzubereitung/sedov_homogeneous_nh_sweep_20261208_retry1/`.
+- Die Sorge, dass der Eintrag bei dünner Dichte nur eine Zelle träfe, wurde anhand des Originalcodes geprüft. Das Tanh-Profil wird über alle Zellen normiert; bei gerader Zellzahl liegt das Zentrum zwischen acht Zellen. Auf den geplanten Boxen 100 / 178,3 / 237,8 pc liegen 208 / 32 / 8 Zellmittelpunkte innerhalb des nominalen 3-pc-Radius. Der größte Einzelzellanteil an der Gesamtenergie ist etwa 0,24 / 0,59 / 0,76 %, und 90 % der Energie liegen innerhalb 5,23 / 8,21 / 10,63 pc. Das Profil wird also nicht in eine Zelle konzentriert. Bei `smoothing-cells=2` wächst jedoch seine physikalische Breite mit Δx. Ein Auflösungsvergleich muss nominalen Radius und Glättungsbreite in pc konstant halten oder diese Änderung ausdrücklich als Einflussgröße behandeln. Diese Geometrieprüfung sagt nichts über Solverkonvergenz aus.
+- Das alte GIF `sedov_1d128_3d128_comparison.gif` verglich die radiale 1D-Simulation, die kartesische 3D-Simulation und die analytische Lösung in Codeeinheiten. Es verwendete Anfangsdichte 1, Druck 10⁻⁴, Energie 1 und 60 Zeitpunkte bis `t=0,1`. Der analytische Verlauf liegt in `sedov_analytic_profiles.npz`.
+- Die älteren Pilotdateien `supernovae_v2.py` und `supernovae_thermische_referenz.py` dienen dem Vergleich verschiedener Energie- beziehungsweise Impulseinbringungsmethoden. Für den homogenen Batch gilt der oben genannte Originalcode. Die CPU-Konfigurationsprüfung bestätigt die Initialisierung. Numerische Schockradien und ein Plot setzen fertige Läufe voraus.
+- Der erste Parallelstart auf `compgpu1` brach am JAX-Fortschrittscallback ab. Der Runner nutzt beim Wiederholungslauf wieder die historische Backend-Auswahl `JAX_PLATFORMS=cuda,cpu`. Der Wiederholungslauf wurde in Zellij gestartet, Sitzung `codex-chat`, Pane `terminal_2` (`sedov-8-cooling-retry1`). GPU-Zuordnung und Abschlussstatus stehen im [Batchmanifest](Praktikum_Datenzubereitung/sedov_homogeneous_nh_sweep_20261208_retry1/manifest.json).
+
+## Cooling und Reproduktion des Mach-Sweeps
+
+Die historischen Mediumläufe verwendeten implizites Schure-CIE-Cooling aus dem gesicherten Overlay. Das eingecheckte `anfangsmedium.py` verlangt bei Schure-CIE explizites Cooling. Für den homogenen Vergleich werden ruhende Anfangszustände direkt als NPZ erzeugt. Die Phase-2-Routine liest die Cooling-Option aus deren Metadaten.
+
+## Aktuelle PDF
+
+`Praktikum_Datenzubereitung/supernova_simulations_setup_2026-11-25.pdf` enthält das Setup und die obenstehende 20er-Machzahlmatrix. Die Zahlen in den Tabellenzellen sind End-Machzahlen; die `dv`-Spaltenüberschriften sind die TurbGen-Antriebsgeschwindigkeiten. Der PDF-Generator ist `make_supernova_setup_summary_pdf.py`.
+
+## Regeln für die Weiterarbeit
+
+- Keine Simulation, GPU-Auswertung, Inferenz oder Trainingsläufe durch den Assistant starten. Der Nutzer startet solche Läufe selbst und gibt nötigenfalls GPU und Freigabe an.
+- Vorhandene Daten, Checkpoints, Logs, Manifeste und Plots nicht löschen oder überschreiben. Bestehende Nutzeränderungen erhalten.
+- Vor jeder Code- oder Experimentänderung relevante README, Protokoll und betroffenen Code lesen. Wesentliche Schritte chronologisch an `ARBEITSPROTOKOLL.md` anhängen.
+- Keine Commits, Pushes, Veröffentlichungen oder externen Nachrichten ohne ausdrücklichen Auftrag.
+
+## Zentrale Dateien
+
+- `AGENTS.md` – verbindliche Projekt- und Sicherheitsregeln.
+- `ARBEITSPROTOKOLL.md` – vollständiges chronologisches Arbeitsprotokoll mit dem aktuellen Stand der Simulationen.
+- `Praktikum_Datenzubereitung/README.md` – Lauf- und Datenaufbereitungshinweise.
+- `Praktikum_Datenzubereitung/supernova_simulations_setup_2026-11-25.pdf` – kompakte Setup- und Machzahlübersicht.
+- Batchmanifeste unter `Praktikum_Datenzubereitung/mach_turbgen_*` und `Praktikum_Datenzubereitung/supernova_*` enthalten Laufstatus und Messwerte.
+
+## Vorgemerkte Ideen (nicht beauftragt)
+
+- Sedov–Taylor-Referenz mit Cooling: Phasenmodell (Cioffi et al. 1988, PDS t^(2/7), MCS t^(1/4)), Dünnschalen-ODE oder 1D-Kugelsimulation mit derselben Kühltabelle. Details im Arbeitsprotokoll vom 09.12.2026.
+- Ursache der konstanten Abweichung t_sf ≈ 0,65 · t_sf(KO15, Gl. 22) prüfen (Temperaturkonvention μ≈0,6 gegen KO15 1,27; Kühltabelle; Auflösung).
+
