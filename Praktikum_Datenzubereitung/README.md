@@ -390,11 +390,11 @@ Mindestabstand von einer Zellbreite.
 ```
 
 **Schalenbildung gegen die Dichte (09.12.2026).**
-`plot_shell_formation_vs_density` trägt den gemessenen `R_sf` gegen n_H auf
-(links log-log, rechts linear), fittet Potenzgesetze für `R_sf` und `t_sf`
-(nur `R_sf` wird geplottet) und zeigt die Kim-&-Ostriker-
-Beziehungen (analytisch und numerisch). Ergebnis für den einheitlichen
-4-Zellen-Datensatz: `R_sf ≈ 18,4 pc · n^−0,437`, `t_sf ≈ 26,0 kyr · n^−0,598`.
+`plot_shell_formation_vs_density` trägt den adiabatischen Sedov–Taylor-Radius
+zum gemessenen Schalenbildungszeitpunkt, `R_ST(t_sf)`, gegen n_H auf (links
+log-log, rechts linear) und fittet ein Potenzgesetz. Ergebnis für den
+einheitlichen 4-Zellen-Datensatz: `R_ST(t_sf) ≈ 18,3 pc · n^−0,439`; der
+gemessene Schockradius bei `t_sf` weicht davon um höchstens 2,3 % ab.
 
 ```bash
 JAX_PLATFORMS=cpu /export/home/bgschwen/micromamba/envs/pde/bin/python \
