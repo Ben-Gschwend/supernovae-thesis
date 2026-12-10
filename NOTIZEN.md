@@ -13,3 +13,6 @@ Kurze Notizen des Nutzers zum Projekt. Ausführliche Fassung mit Zahlen und Bele
 3. Zur gleichen Zeit t ist die Blase bei allen Auflösungen gleich weit ausgedehnt (≤ 1 Zelle Unterschied, alle auf Sedov–Taylor) –
    sie dehnt sich bei höherer Auflösung nicht schneller aus, sondern nur länger bis zur (späteren) Schalenbildung.
    Plot: [`radius_same_time.pdf`](Praktikum_Datenzubereitung/grid_convergence_20261209/radius_same_time.pdf)
+4. Die Änderung der Schalenbildungszeit je Auflösung steigt mit wachsender Dichte
+   (t_sf 128³ → 256³: −0,5 % bei 0,1 bis +16,7 % bei 100 cm⁻³, monoton).
+   Plot: [`tsf_vs_resolution.pdf`](Praktikum_Datenzubereitung/grid_convergence_20261209/tsf_vs_resolution.pdf)
