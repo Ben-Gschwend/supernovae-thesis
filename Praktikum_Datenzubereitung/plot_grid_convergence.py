@@ -208,6 +208,66 @@ def plot_radius_vs_sedov(runs, prefix: Path, min_cells: float) -> tuple[list[str
     return save(fig, prefix, "radius_vs_sedov"), summary
 
 
+def plot_radius_vs_density(runs, prefix: Path) -> tuple[list[str], dict]:
+    """Schalenbildungsradius gegen n_H, alle Auflösungen; links log-log, rechts linear.
+
+    Gemessen: gefüllte Marker, Fit durchgezogen (Fehler Δx/2). Sedov–Taylor bei t_sf:
+    offene Marker, Fit gestrichelt (ΔR/R = 0,4 Δt/t, Δt = halber Snapshot-Abstand).
+    """
+    from matplotlib.ticker import FormatStrFormatter, NullFormatter
+
+    from .plot_shell_formation_vs_density import power_law_fit
+
+    fig, axes = plt.subplots(1, 2, figsize=(13, 5.5))
+    n = np.array(DENSITIES)
+    fits, points = {}, {}
+    data = {}
+    for res in RESOLUTIONS:
+        rs = np.array([runs[res][d]["r_sf_pc"] for d in DENSITIES])
+        rs_err = np.array([runs[res][d]["dx_pc"] / 2 for d in DENSITIES])
+        t = np.array([runs[res][d]["t_sf_kyr"] for d in DENSITIES])
+        dt = np.array([0.25 * (runs[res][d]["bracket_kyr"][1] - runs[res][d]["bracket_kyr"][0]) for d in DENSITIES])
+        st = np.array([r_sedov_pc(t[i], d, runs[res][d]["energy_erg"]) for i, d in enumerate(DENSITIES)])
+        st_err = 0.4 * st * dt / t
+        data[res] = (rs, rs_err, st, st_err)
+        fits[str(res)] = {"measured": power_law_fit(n, rs, rs_err), "sedov": power_law_fit(n, st, st_err)}
+        points[str(res)] = {str(d): {"r_sf_pc": float(rs[i]), "r_st_at_tsf_pc": float(st[i])}
+                            for i, d in enumerate(DENSITIES)}
+    rmax = max(max(v[0].max(), v[2].max()) for v in data.values())
+    for ax, log in ((axes[0], True), (axes[1], False)):
+        line = (np.geomspace(n.min() / 1.5, n.max() * 1.5, 300) if log
+                else np.linspace(0.8 * n.min(), 1.05 * n.max(), 600))
+        for res in RESOLUTIONS:
+            rs, rs_err, st, st_err = data[res]
+            fm, fs = fits[str(res)]["measured"], fits[str(res)]["sedov"]
+            c = COLORS[res]
+            ax.errorbar(n, rs, yerr=rs_err, fmt=MARKERS[res], color=c, ms=6, capsize=3, zorder=3,
+                        label=(f"{res}³ gemessen: $R_{{sf}} = {fm['prefactor']:.3g}\\,\\mathrm{{pc}}\\;"
+                               f"n^{{{fm['exponent']:.3f}\\pm{fm['exponent_err']:.3f}}}$"))
+            ax.plot(line, fm["prefactor"] * line ** fm["exponent"], "-", color=c, lw=1.5)
+            ax.errorbar(n, st, yerr=st_err, fmt=MARKERS[res], color=c, mfc="white", ms=6, capsize=3, zorder=3,
+                        label=(f"{res}³ Sedov–Taylor bei $t_{{sf}}$: $R_{{ST}} = {fs['prefactor']:.3g}\\,"
+                               f"\\mathrm{{pc}}\\;n^{{{fs['exponent']:.3f}\\pm{fs['exponent_err']:.3f}}}$"))
+            ax.plot(line, fs["prefactor"] * line ** fs["exponent"], "--", color=c, lw=1.5)
+        ax.set(xlabel="Wasserstoffdichte $n_H$ (cm$^{-3}$)", ylabel="Radius bei Schalenbildung (pc)")
+        if log:
+            ax.set(xscale="log", yscale="log", title="doppelt logarithmisch")
+            ax.xaxis.set_major_formatter(FormatStrFormatter("%g"))
+            ax.xaxis.set_minor_formatter(NullFormatter())
+            ax.yaxis.set_major_formatter(FormatStrFormatter("%g"))
+            ax.yaxis.set_minor_formatter(FuncFormatter(
+                lambda v, _: f"{v:g}" if round(v / 10 ** np.floor(np.log10(v)), 6) in (2, 3, 5) else ""))
+            ax.tick_params(which="minor", labelsize=7)
+        else:
+            ax.set(xlim=(-0.02 * n.max(), 1.05 * n.max()), ylim=(0, 1.15 * rmax), title="lineare Achsen")
+        ax.grid(True, which="both", alpha=0.25)
+        ax.legend(fontsize=7)
+    fig.suptitle("Schalenbildungsradius gegen die Dichte, alle Auflösungen: gemessen (gefüllt, durchgezogen) "
+                 "und Sedov–Taylor bei $t_{sf}$ (offen, gestrichelt)", fontsize=11)
+    fig.tight_layout()
+    return save(fig, prefix, "radius_vs_density"), {"fits": fits, "points": points}
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--base", type=Path, default=HERE)
@@ -225,6 +285,8 @@ def main(argv=None) -> int:
     files += plot_hot_mass(runs, args.output_prefix)
     f, sedov = plot_radius_vs_sedov(runs, args.output_prefix, args.min_radius_cells)
     files += f
+    f, density_fits = plot_radius_vs_density(runs, args.output_prefix)
+    files += f
     summary = {
         "inputs": {str(res): {str(n): runs[res][n]["file"] for n in DENSITIES} for res in RESOLUTIONS},
         "shell_formation": {str(res): {str(n): {k: runs[res][n][k] for k in
@@ -232,6 +294,7 @@ def main(argv=None) -> int:
                                        for n in DENSITIES} for res in RESOLUTIONS},
         "relative_change": change,
         "radius_over_sedov": sedov,
+        "radius_vs_density": density_fits,
         "sedov_beta": BETA_ST,
         "min_radius_cells": args.min_radius_cells,
     }

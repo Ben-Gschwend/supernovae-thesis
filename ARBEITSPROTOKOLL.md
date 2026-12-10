@@ -2922,3 +2922,13 @@ Dieses Protokoll dokumentiert den wesentlichen Arbeitsverlauf des Praktikums und
   4. **R_sf** ändert sich 128→256 um ≤ 6 % (≈ eine 128³-Zelle); da R ∝ t^0,4 und die Sedov-Phase konvergiert ist, ist R_sf weit weniger empfindlich als t_sf.
 - **Folgerung (vorsichtig, zur Abstimmung):** Für die Boxwahl (L = 4 R_sf) genügt 128³ bei allen Dichten, denn R(t) und R_sf sind bis auf ≈ 2–6 % konvergiert. Für eine genaue Schalenbildungs**zeit** bei n_H ≳ 10 cm⁻³ reicht auch 256³ (R_sf/64 pro Zelle) nicht; die Auflösungsanforderung ist dichteabhängig und nicht allein über R_sf skalierbar. Die Ergebnisse gelten für homogenes Medium, eine Explosionsenergie und dieselbe Einbringung in pc.
 - **Offener Prüfpunkt (nicht untersucht):** Ob die Temperatur- und Dichtekonvention der Kühlrate im Originalcode (Tabelle in `k_B T/m_p`, Rate ∝ (ρ/m_p)²; μ-Korrektur in den Cooling-Parametern vorhanden) zum konstanten Faktor ≈ 0,65 gegenüber Kim & Ostriker beiträgt – vor einer Aussage den Code im Detail prüfen.
+
+## 2026-12-10 – Schalenbildungsradius gegen die Dichte mit allen Auflösungen (Claude)
+
+- **Auftrag des Nutzers:** Plot „Schalenbildungsradius gegen die Dichte“ (log-log und linear, wie `shell_formation_vs_density.pdf` aus 128³) mit allen Auflösungen.
+- **Umsetzung:** `plot_grid_convergence.py` um `plot_radius_vs_density` ergänzt (verwendet `power_law_fit` aus `plot_shell_formation_vs_density.py`; gleiche Fehlerdefinitionen). Ausgabe `Praktikum_Datenzubereitung/grid_convergence_20261209/grid_convergence_radius_vs_density.{pdf,png}`, Fits in `grid_convergence_summary.json` (`radius_vs_density`).
+- **Fits R = R₁ n_H^b (gemessen / Sedov–Taylor bei t_sf):**
+  - 64³: 18,30 pc · n^(−0,443 ± 0,006) / 17,57 pc · n^(−0,448 ± 0,002)
+  - 128³: 18,36 pc · n^(−0,437 ± 0,003) / 18,35 pc · n^(−0,439 ± 0,002) (wie bisher)
+  - 256³: 18,57 pc · n^(−0,428 ± 0,002) / 18,64 pc · n^(−0,428 ± 0,002)
+- **Interpretation (vorsichtig):** Bei 1 cm⁻³ ändert sich R₁ zwischen den Gittern nur um ≈ 1–2 %. Der Exponent wird mit steigender Auflösung flacher (−0,443 → −0,437 → −0,428), weil sich t_sf bei hohen Dichten stärker verschiebt (siehe Gitterstudie). Bei 256³ stimmen gemessener und Sedov–Taylor-Radius praktisch exakt überein; bei 64³ liegt R_ST(t_sf) ≈ 4 % unter dem gemessenen Radius (zu frühes t_sf + Messversatz der Schockkante).
