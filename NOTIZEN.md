@@ -16,6 +16,8 @@ Legende: **[M]** = gemessen, **[V]** = Vermutung/Interpretation.
    Radius an Kante oder Halbwert: grobes Gitter um t₀ ≈ 7 / 3,5 / 1,8 % t_sf „voraus“ (∝ Δx). Massengewichteter Radius und
    radialer Impuls zeigen dagegen **keinen** Vorsprung → die Dynamik läuft nicht voraus; die numerisch verschmierte Front
    reicht im groben Gitter nur weiter nach außen (Plot [`time_offset_origin.pdf`](Praktikum_Datenzubereitung/grid_convergence_20261209/time_offset_origin.pdf)).
+   Genauer: Die gemessene Front liegt bei allen Auflösungen ≈ 0,55 **Zellen** außerhalb von Sedov–Taylor – fester Versatz in Zellen
+   → in pc ∝ Δx → wirkt wie Vorsprung. Die Rundung auf Zellränder (Idee des Nutzers) erzeugt nur Sprünge (±0,3 Zellen), im Mittel keinen Versatz.
 3. **Schalenbildung im groben Gitter früher** [M], dazu niedrigere maximale Heißgasmasse [M].
    Ursache [V]: numerische Überkühlung. Ein dynamischer Vorsprung erklärt davon praktisch nichts [M] (siehe 2).
 4. **Kleineres R_sf im groben Gitter** [M] – gleiche Ausbreitung, aber früher abgelesen (früheres t_sf);
