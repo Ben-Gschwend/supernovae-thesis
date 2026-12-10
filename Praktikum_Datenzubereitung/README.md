@@ -407,6 +407,16 @@ ssh -n compgpu9 "cd /export/home/bgschwen/supernovae-thesis && setsid -f \
 
 `compgpu13` ist bis 11.12.2026 reserviert.
 
+**Ergebnis der Gitterstudie (09./10.12.2026).** Auswertung mit
+`python -m Praktikum_Datenzubereitung.plot_grid_convergence`, Ausgaben in
+`grid_convergence_20261209/`. **Mit steigender Auflösung nähern sich die
+Simulationen der Sedov–Taylor-Lösung an:** R/R_ST gemittelt über 0,5–1 t_sf
+beträgt 1,043 / 1,022 / 1,010 bei 64³ / 128³ / 256³ (Halbierung pro
+Gitterverdopplung, für alle Dichten gleich), und die Dichtefits von gemessenem
+und Sedov–Taylor-Radius fallen bei 256³ zusammen. Der Schalenbildungsradius ist
+damit bei 128³ auf wenige Prozent konvergiert; die Schalenbildungszeit dagegen
+ändert sich bei n_H ≳ 10 cm⁻³ auch von 128³ auf 256³ noch um 12–18 %.
+
 **Schalenbildung gegen die Dichte (09.12.2026).**
 `plot_shell_formation_vs_density` trägt den gemessenen Schalenbildungsradius
 (durchgezogener Fit) und den adiabatischen Sedov–Taylor-Radius zum selben

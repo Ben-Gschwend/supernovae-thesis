@@ -2932,3 +2932,13 @@ Dieses Protokoll dokumentiert den wesentlichen Arbeitsverlauf des Praktikums und
   - 128³: 18,36 pc · n^(−0,437 ± 0,003) / 18,35 pc · n^(−0,439 ± 0,002) (wie bisher)
   - 256³: 18,57 pc · n^(−0,428 ± 0,002) / 18,64 pc · n^(−0,428 ± 0,002)
 - **Interpretation (vorsichtig):** Bei 1 cm⁻³ ändert sich R₁ zwischen den Gittern nur um ≈ 1–2 %. Der Exponent wird mit steigender Auflösung flacher (−0,443 → −0,437 → −0,428), weil sich t_sf bei hohen Dichten stärker verschiebt (siehe Gitterstudie). Bei 256³ stimmen gemessener und Sedov–Taylor-Radius praktisch exakt überein; bei 64³ liegt R_ST(t_sf) ≈ 4 % unter dem gemessenen Radius (zu frühes t_sf + Messversatz der Schockkante).
+
+## 2026-12-10 – Kernergebnis: Annäherung an Sedov–Taylor mit steigender Auflösung (Claude)
+
+Auf Wunsch des Nutzers ausdrücklich als zentrales Ergebnis der Gitterstudie festgehalten:
+
+- **Die Simulationen nähern sich mit steigender Auflösung systematisch der analytischen Sedov–Taylor-Lösung an.** Belege (Daten: `Praktikum_Datenzubereitung/grid_convergence_20261209/grid_convergence_summary.json`, Plots `grid_convergence_radius_vs_sedov` und `grid_convergence_radius_vs_density`):
+  1. **Zeitverlauf R(t)/R_ST(t), Mittel über 0,5–1 t_sf (Sedov-Phase), alle 7 Dichten:** 64³: 1,040–1,047 (Mittel 1,043); 128³: 1,019–1,027 (1,022); 256³: 1,008–1,013 (1,010). Die Abweichung halbiert sich bei jeder Gitterverdopplung (≈ 4,3 % → 2,2 % → 1,0 %, also Konvergenz erster Ordnung in Δx) und hängt nicht von der Dichte ab. Extrapoliert gegen Δx → 0 geht sie gegen ≈ 0.
+  2. **Radius bei Schalenbildung R_sf / R_ST(t_sf):** 64³: 1,022–1,084; 128³: 0,991–1,022; 256³: 0,992–1,001.
+  3. **Dichtefits:** Gemessener und Sedov–Taylor-Fit fallen mit steigender Auflösung zusammen: 64³ 18,30 n^−0,443 gegen 17,57 n^−0,448; 128³ 18,36 n^−0,437 gegen 18,35 n^−0,439; 256³ 18,57 n^−0,428 gegen 18,64 n^−0,428.
+- **Einordnung:** Das bestätigt, dass Solver, Energieeinbringung und Schockradius-Messung in der adiabatischen Phase korrekt arbeiten und Sedov–Taylor (wie physikalisch erwartet) der Grenzfall unendlicher Auflösung ist. Der verbleibende Überschuss bei endlichem Δx ist mit dem Messversatz der Schockkante (≈ ½–1 Zelle nach außen) verträglich (Interpretation). Gilt nur bis t_sf: Danach weicht R(t) physikalisch durch Cooling ab; die Schalenbildungs**zeit** selbst ist kein Sedov–Taylor-Ergebnis und konvergiert bei n_H ≳ 10 cm⁻³ noch nicht (siehe Eintrag 09.12.2026).
