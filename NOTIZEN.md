@@ -42,3 +42,6 @@ Legende: **[M]** = gemessen, **[V]** = Vermutung/Interpretation.
 5. Lineare Fits der t_sf-Änderung gegen log n_H: gleiche Steigung (≈ 5,8 % pro Dekade) für 64³→128³ und 128³→256³,
    nur der Achsenabschnitt sinkt (10,6 % → 4,4 % bei 1 cm⁻³). Der dichteabhängige Anteil wird durch Verfeinerung nicht kleiner.
    Plot: [`tsf_change_vs_density.pdf`](Praktikum_Datenzubereitung/grid_convergence_20261209/tsf_change_vs_density.pdf)
+6. Fit über die **Auflösung** statt über die Zeit: R/R_ST linear in Δx auf Δx → 0 extrapoliert ergibt **1,000 ± 0,003**
+   (Halbwertsradius, alle Dichten). Der Überschuss bei endlicher Auflösung ist komplett der Frontversatz von ≈ 0,55 Zellen;
+   bei unendlicher Auflösung ist die Simulation exakt Sedov–Taylor. (Ein Fit über die Zeit glättet nur die Rundungssprünge.)
