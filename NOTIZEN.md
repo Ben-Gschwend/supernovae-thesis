@@ -3,18 +3,25 @@
 Kurze Notizen des Nutzers zum Projekt. Ausführliche Fassung mit Zahlen und Belegen im
 [`ARBEITSPROTOKOLL.md`](ARBEITSPROTOKOLL.md).
 
-## Gesamtbild Gitterstudie (Stand 10.12.2026)
+## Gesamtbild Gitterstudie (Stand 10.12.2026, überarbeitet)
 
 Ausgangspunkt (physikalisch): Die Ausbreitung der Blase hängt nur von Energie und Dichte ab (Sedov–Taylor),
 nicht von der Zellgröße → bei fester Dichte muss sie für alle Auflösungen gleich sein.
 
-1. **Ausbreitung = auflösungsunabhängig** ✓ – zur gleichen Zeit gleicher Radius und gleiche Geschwindigkeit (≤ 3 %),
-   alle auf Sedov–Taylor; Restabweichung wird mit feinerem Gitter kleiner (Notizen 1, 3).
-2. **Kühlung = auflösungsabhängig** – das grobe Gitter kühlt numerisch zu früh → Schalenbildung früher (kleineres t_sf).
-3. **Daraus folgt R_sf** – gleiche Wachstumskurve, aber früher abgelesen → kleineres R_sf; ΔR/R ≈ 0,4·Δt/t (Notiz 2).
-4. **Bei hoher Dichte stärker** – t_sf-Änderung wächst ≈ 6 % pro Dekade in n_H und wird durch Verfeinerung nicht kleiner
+Legende: **[M]** = gemessen, **[V]** = Vermutung/Interpretation.
+
+1. **Ausbreitung fast auflösungsunabhängig** [M] – zur gleichen Zeit Radius und Geschwindigkeit auf ≤ 3 % gleich, alle auf
+   Sedov–Taylor; die Abweichung wird mit feinerem Gitter kleiner (Notizen 1, 3).
+2. **Zeitversatz schon vor dem Cooling** [M] (Beobachtung des Nutzers) – das grobe Gitter ist etwas größer und langsamer,
+   liegt also auf der Sedov–Taylor-Kurve um t₀ voraus: t₀ ≈ 7 / 3,5 / 1,8 % von t_sf (64³ / 128³ / 256³),
+   halbiert sich pro Verdopplung, dichteunabhängig. Ursache [V]: echter Vorsprung oder Messversatz der Schockkante (≈ 1 Zelle) – offen.
+3. **Schalenbildung im groben Gitter früher** [M], dazu niedrigere maximale Heißgasmasse [M].
+   Ursache [V]: numerische Überkühlung. Der Zeitversatz t₀ erklärt davon nur 17–43 % [M].
+4. **R_sf = R_ST(t_sf + t₀)** – zwei Effekte gegeneinander: Vorsprung t₀ macht R größer, früheres t_sf macht R kleiner;
+   das frühere t_sf überwiegt → R_sf im groben Gitter kleiner [M] (Notiz 2).
+5. **Bei hoher Dichte stärker** [M] – t_sf-Änderung wächst ≈ 6 % pro Dekade in n_H und wird durch Verfeinerung nicht kleiner
    (Notizen 4, 5) → t_sf bis 5 cm⁻³ konvergiert, ab 10 cm⁻³ noch nicht.
-5. **Folge** – für die Box (L = 4 R_sf) reicht 128³ (R_sf auf wenige %); unsicher ist nur t_sf bei hohen Dichten.
+6. **Folge** – für die Box (L = 4 R_sf) reicht 128³ (R_sf auf wenige %); unsicher ist nur t_sf bei hohen Dichten.
 
 ## Gitterstudie Schalenbildung (64³ / 128³ / 256³)
 
