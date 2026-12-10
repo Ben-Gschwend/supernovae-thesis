@@ -3009,3 +3009,4 @@ Beim Betrachten von `grid_convergence_20261209/grid_convergence_radius_vs_densit
 
 - Auf Nutzerwunsch `Praktikum_Datenzubereitung/grid_convergence_20261209/tsf_change_vs_density.{png,pdf}`: relative Änderung von t_sf (Parabelscheitel) bei Gitterverdopplung (64³→128³ und 128³→256³) gegen n_H (log), Werte beschriftet; Fehler aus dem halben Snapshot-Abstand beider Gitter fortgepflanzt (konservativ, ≈ ±2,5–4 %). Einmaliges Inline-Skript.
 - Bild: 128³→256³ steigt monoton und nahezu linear in log n_H (≈ 3,4 % + 5,9 %·log₁₀ n_H, Residuen ≤ 1 %); 64³→128³ liegt durchgehend höher (≈ 3 % bei 0,1, ≈ 9–11 % bei 0,5–1, ≈ 17–20 % ab 5 cm⁻³). Ab 5 cm⁻³ nähern sich beide Kurven an, bei 100 cm⁻³ fallen sie zusammen – dort verkleinert die Verfeinerung den Effekt nicht mehr.
+- Korrektur zum vorigen Punkt: Der lineare Fit lautet Δt_sf/t_sf(128³→256³) ≈ 4,4 % + 5,9 %·log₁₀(n_H / cm⁻³) (nicht 3,4 %); Residuen −0,7 bis +1,0 %.
