@@ -1,0 +1,16 @@
+{
+  "64_128": {
+    "slope_percent_per_decade": 5.9179867192401225,
+    "slope_err": 1.2448109611452531,
+    "intercept_percent_at_1cm3": 10.619422010579527,
+    "intercept_err": 1.2585337072012126,
+    "reduced_chi2": 1.0702612959641318
+  },
+  "128_256": {
+    "slope_percent_per_decade": 5.7707239108933654,
+    "slope_err": 1.0541594285871356,
+    "intercept_percent_at_1cm3": 4.444557461988963,
+    "intercept_err": 1.0811200696141907,
+    "reduced_chi2": 0.07078088181962675
+  }
+}

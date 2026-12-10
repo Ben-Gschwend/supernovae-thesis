@@ -16,3 +16,6 @@ Kurze Notizen des Nutzers zum Projekt. Ausführliche Fassung mit Zahlen und Bele
 4. Die Änderung der Schalenbildungszeit je Auflösung steigt mit wachsender Dichte
    (t_sf 128³ → 256³: −0,5 % bei 0,1 bis +16,7 % bei 100 cm⁻³, monoton).
    Plot: [`tsf_vs_resolution.pdf`](Praktikum_Datenzubereitung/grid_convergence_20261209/tsf_vs_resolution.pdf)
+5. Lineare Fits der t_sf-Änderung gegen log n_H: gleiche Steigung (≈ 5,8 % pro Dekade) für 64³→128³ und 128³→256³,
+   nur der Achsenabschnitt sinkt (10,6 % → 4,4 % bei 1 cm⁻³). Der dichteabhängige Anteil wird durch Verfeinerung nicht kleiner.
+   Plot: [`tsf_change_vs_density.pdf`](Praktikum_Datenzubereitung/grid_convergence_20261209/tsf_change_vs_density.pdf)
