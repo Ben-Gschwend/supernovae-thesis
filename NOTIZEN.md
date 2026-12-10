@@ -10,3 +10,6 @@ Kurze Notizen des Nutzers zum Projekt. Ausführliche Fassung mit Zahlen und Bele
    Bei allen Auflösungen nähern sich die Messwerte mit steigender Auflösung der analytischen Lösung an.
 2. Mit wachsender Dichte steigen die gemessenen R_sf von 64³ → 256³ stärker an.
    (Ursache: t_sf wird mit der Auflösung später, R ∝ t^0,4 → ΔR/R ≈ 0,4 Δt/t; siehe Protokoll vom 10.12.2026.)
+3. Zur gleichen Zeit t ist die Blase bei allen Auflösungen gleich weit ausgedehnt (≤ 1 Zelle Unterschied, alle auf Sedov–Taylor) –
+   sie dehnt sich bei höherer Auflösung nicht schneller aus, sondern nur länger bis zur (späteren) Schalenbildung.
+   Plot: [`radius_same_time.pdf`](Praktikum_Datenzubereitung/grid_convergence_20261209/radius_same_time.pdf)
