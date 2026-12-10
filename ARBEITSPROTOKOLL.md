@@ -2972,3 +2972,12 @@ Auf Wunsch des Nutzers ausdrücklich als zentrales Ergebnis der Gitterstudie fes
 
 - Auf Nutzerwunsch Plot `Praktikum_Datenzubereitung/grid_convergence_20261209/tsf_parabola_fit.{png,pdf}`: je Dichte die Heißgasmasse um das Maximum (alle Auflösungen), das Snapshot-Maximum (gefüllt, gepunktete Linie), die Parabel durch Maximum und beide Nachbarn und deren Scheitel (gestrichelt) = Parabel-t_sf aus `analyze_tsf_convergence.py`. Einmalig per Inline-Skript mit denselben Formeln erzeugt.
 - Sichtbar: Bei 0,1 cm⁻³ ist das Maximum (v. a. 64³ und 256³) ein flaches Plateau – deshalb verschob die Snapshot-Definition t_sf dort um einen Snapshot; bei hohen Dichten verschiebt sich das ganze Maximum mit der Auflösung zu späteren Zeiten und höheren Massen, weit mehr als der Snapshot-Abstand.
+
+## 2026-12-10 – Zwei Auflösungseffekte im Plot R_sf gegen n_H (Beobachtung des Nutzers, Claude)
+
+Beim Betrachten von `grid_convergence_20261209/grid_convergence_radius_vs_density.pdf` beobachtete der Nutzer: (a) R_sf wächst bei fester Dichte mit der Auflösung, stärker bei hohen Dichten; (b) der gemessene R_sf nähert sich mit steigender Auflösung der Sedov–Taylor-Kurve der jeweils selben Auflösung. Beides ist mit den Daten konsistent und hat getrennte Ursachen:
+
+1. **Annäherung an Sedov–Taylor (b):** Abstand gemessen ↔ R_ST(eigenes t_sf) bei 1 cm⁻³: 64³ ≈ 4 % (18,30 n^−0,443 vs. 17,57 n^−0,448), 128³ < 0,1 % (18,36 n^−0,437 vs. 18,35 n^−0,439), 256³ ≈ 0,4 % mit gleicher Steigung (18,57 n^−0,428 vs. 18,64 n^−0,428). Gleiche Aussage wie R/R_ST in der Sedov-Phase (1,043 → 1,022 → 1,010): schärfere Schockfront, kleinerer Messversatz der Schockkante (≈ 1 Zelle).
+2. **Gemeinsame Verschiebung nach oben (a):** R_ST(t_sf) hängt nur über t_sf von der Auflösung ab. Da t_sf mit der Auflösung wächst und R ∝ t^0,4, gilt ΔR/R ≈ 0,4 Δt/t. Prüfung 128³ → 256³ (Δt/t aus Parabel-t_sf → erwartet / gemessen ΔR/R): 0,1: −0,5 % → −0,2 / −1,9 %; 0,5: +2,3 → +0,9 / +1,9 %; 1: +3,7 → +1,5 / +1,9 %; 5: +8,0 → +3,2 / 0 %; 10: +10,1 → +4,0 / +4,0 %; 50: +14,7 → +5,9 / +6,2 %; 100: +16,7 → +6,7 / +4,2 %. Übereinstimmung innerhalb der Zellrundung (Δx₁₂₈ ≈ 3 % von R_sf). Deshalb wird der Dichteexponent flacher (−0,443 → −0,437 → −0,428).
+
+**Folgerung:** Die Dynamik bis zur Schalenbildung ist bei 256³ Sedov–Taylor-konform; die verbleibende Unsicherheit von R_sf stammt nur aus t_sf (abgeschwächt mit Faktor 0,4): ≈ 1–3 % bis 5 cm⁻³, bei 10–100 cm⁻³ vermutlich noch ≳ 5–8 % Zuwachs bei weiterer Verfeinerung (Schätzung). Für L = 4 R_sf unkritisch.
