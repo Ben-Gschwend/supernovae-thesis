@@ -12,13 +12,14 @@ Legende: **[M]** = gemessen, **[V]** = Vermutung/Interpretation.
 
 1. **Ausbreitung fast auflösungsunabhängig** [M] – zur gleichen Zeit Radius und Geschwindigkeit auf ≤ 3 % gleich, alle auf
    Sedov–Taylor; die Abweichung wird mit feinerem Gitter kleiner (Notizen 1, 3).
-2. **Zeitversatz schon vor dem Cooling** [M] (Beobachtung des Nutzers) – das grobe Gitter ist etwas größer und langsamer,
-   liegt also auf der Sedov–Taylor-Kurve um t₀ voraus: t₀ ≈ 7 / 3,5 / 1,8 % von t_sf (64³ / 128³ / 256³),
-   halbiert sich pro Verdopplung, dichteunabhängig. Ursache [V]: echter Vorsprung oder Messversatz der Schockkante (≈ 1 Zelle) – offen.
+2. **Zeitversatz schon vor dem Cooling – aber nur ein Front-Effekt** [M] (Beobachtung des Nutzers, geprüft 10.12.) –
+   Radius an Kante oder Halbwert: grobes Gitter um t₀ ≈ 7 / 3,5 / 1,8 % t_sf „voraus“ (∝ Δx). Massengewichteter Radius und
+   radialer Impuls zeigen dagegen **keinen** Vorsprung → die Dynamik läuft nicht voraus; die numerisch verschmierte Front
+   reicht im groben Gitter nur weiter nach außen (Plot [`time_offset_origin.pdf`](Praktikum_Datenzubereitung/grid_convergence_20261209/time_offset_origin.pdf)).
 3. **Schalenbildung im groben Gitter früher** [M], dazu niedrigere maximale Heißgasmasse [M].
-   Ursache [V]: numerische Überkühlung. Der Zeitversatz t₀ erklärt davon nur 17–43 % [M].
-4. **R_sf = R_ST(t_sf + t₀)** – zwei Effekte gegeneinander: Vorsprung t₀ macht R größer, früheres t_sf macht R kleiner;
-   das frühere t_sf überwiegt → R_sf im groben Gitter kleiner [M] (Notiz 2).
+   Ursache [V]: numerische Überkühlung. Ein dynamischer Vorsprung erklärt davon praktisch nichts [M] (siehe 2).
+4. **Kleineres R_sf im groben Gitter** [M] – gleiche Ausbreitung, aber früher abgelesen (früheres t_sf);
+   die Frontmessung ist zusätzlich um ≈ ½–1 Zelle nach außen versetzt (wirkt entgegen, kleiner) (Notiz 2).
 5. **Bei hoher Dichte stärker** [M] – t_sf-Änderung wächst ≈ 6 % pro Dekade in n_H und wird durch Verfeinerung nicht kleiner
    (Notizen 4, 5) → t_sf bis 5 cm⁻³ konvergiert, ab 10 cm⁻³ noch nicht.
 6. **Folge** – für die Box (L = 4 R_sf) reicht 128³ (R_sf auf wenige %); unsicher ist nur t_sf bei hohen Dichten.
