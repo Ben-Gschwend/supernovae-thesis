@@ -3,6 +3,19 @@
 Kurze Notizen des Nutzers zum Projekt. Ausführliche Fassung mit Zahlen und Belegen im
 [`ARBEITSPROTOKOLL.md`](ARBEITSPROTOKOLL.md).
 
+## Gesamtbild Gitterstudie (Stand 10.12.2026)
+
+Ausgangspunkt (physikalisch): Die Ausbreitung der Blase hängt nur von Energie und Dichte ab (Sedov–Taylor),
+nicht von der Zellgröße → bei fester Dichte muss sie für alle Auflösungen gleich sein.
+
+1. **Ausbreitung = auflösungsunabhängig** ✓ – zur gleichen Zeit gleicher Radius und gleiche Geschwindigkeit (≤ 3 %),
+   alle auf Sedov–Taylor; Restabweichung wird mit feinerem Gitter kleiner (Notizen 1, 3).
+2. **Kühlung = auflösungsabhängig** – das grobe Gitter kühlt numerisch zu früh → Schalenbildung früher (kleineres t_sf).
+3. **Daraus folgt R_sf** – gleiche Wachstumskurve, aber früher abgelesen → kleineres R_sf; ΔR/R ≈ 0,4·Δt/t (Notiz 2).
+4. **Bei hoher Dichte stärker** – t_sf-Änderung wächst ≈ 6 % pro Dekade in n_H und wird durch Verfeinerung nicht kleiner
+   (Notizen 4, 5) → t_sf bis 5 cm⁻³ konvergiert, ab 10 cm⁻³ noch nicht.
+5. **Folge** – für die Box (L = 4 R_sf) reicht 128³ (R_sf auf wenige %); unsicher ist nur t_sf bei hohen Dichten.
+
 ## Gitterstudie Schalenbildung (64³ / 128³ / 256³)
 
 1. Aus dem doppelt logarithmischen PDF
