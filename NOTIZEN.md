@@ -45,3 +45,4 @@ Legende: **[M]** = gemessen, **[V]** = Vermutung/Interpretation.
 6. Fit über die **Auflösung** statt über die Zeit: R/R_ST linear in Δx auf Δx → 0 extrapoliert ergibt **1,000 ± 0,003**
    (Halbwertsradius, alle Dichten). Der Überschuss bei endlicher Auflösung ist komplett der Frontversatz von ≈ 0,55 Zellen;
    bei unendlicher Auflösung ist die Simulation exakt Sedov–Taylor. (Ein Fit über die Zeit glättet nur die Rundungssprünge.)
+   Plot: [`radius_extrapolation_dx0.pdf`](Praktikum_Datenzubereitung/grid_convergence_20261209/radius_extrapolation_dx0.pdf)
