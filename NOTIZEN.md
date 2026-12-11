@@ -53,3 +53,5 @@ Legende: **[M]** = gemessen, **[V]** = Vermutung/Interpretation.
    bei 0,1–10 cm⁻³ t_cool ≈ 0,5–0,6 t_sf, bei 50–100 cm⁻³ t_cool > t_sf → dort tragen mittelwarme (evtl. numerisch gemischte)
    Gasanteile mehr bei → passt zu stärkerem Overcooling bei hoher Dichte [V].
    Plot: [`cooling_function.pdf`](Praktikum_Datenzubereitung/grid_convergence_20261209/cooling_function.pdf)
+9. 128³ gegen Grenzfall Δx → 0: t_sf bei 128³ zu früh um ≈ 0 % (0,1) / 4 % (0,5) / 7 % (1) / 14 % (5) / 17 % (10) / 23 % (50) / 25 % (100 cm⁻³);
+   R_sf zu klein um ≈ 0–4 % bis 5 cm⁻³ und 7–10 % bei 10–100 cm⁻³. Bei hohen Dichten Mindestwerte (Extrapolation unsicher).
