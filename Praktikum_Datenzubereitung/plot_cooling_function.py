@@ -67,7 +67,7 @@ def number_densities(n_h_phys: float):
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--t-range", type=float, nargs=2, default=(1e2, 1e12),
+    parser.add_argument("--t-range", type=float, nargs=2, default=(10**3.8, 10**8.16),
                         help="Temperaturbereich der x-Achse in K (außerhalb der Tabelle: keine Kühlung im Code).")
     parser.add_argument("--output-prefix", type=Path,
                         default=HERE / "grid_convergence_20261209" / "cooling_function")
@@ -78,7 +78,7 @@ def main(argv=None) -> int:
     sf = shock["shell_formation"]["256"]
 
     col = dict(zip(DENSITIES, plt.cm.viridis(np.linspace(0, 0.92, len(DENSITIES)))))
-    fmt = FuncFormatter(lambda v, _: f"$10^{{{int(round(np.log10(v)))}}}$" if int(round(np.log10(v))) % 2 == 0 else "")
+    fmt = FuncFormatter(lambda v, _: f"$10^{{{int(round(np.log10(v)))}}}$")
     fig, axes = plt.subplots(1, 3, figsize=(19, 5.6))
 
     ax = axes[0]

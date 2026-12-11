@@ -3075,3 +3075,4 @@ Beim Betrachten von `grid_convergence_20261209/grid_convergence_radius_vs_densit
   - t_sf 128³ gegen ∞: 0,1: +0,9 %; 0,5: −4,3 %; 1: −6,9 %; 5: −13,8 %; 10: −16,8 %; 50: −22,8 %; 100: −25,0 %.
   - R_sf 128³ gegen ∞: 0,1: +1,1 %; 0,5: −2,8 %; 1: −3,3 %; 5: −3,7 %; 10: −7,4 %; 50: −10,0 %; 100: −9,2 % (gemessener Radius enthält zusätzlich den Frontversatz von ≈ +0,55 Zellen ≈ +1,7 %).
 - Bei 10–100 cm⁻³ sind die ∞-Werte untere Schätzungen (t_sf dort nicht konvergiert) → die Abweichungen von 128³ sind dort eher noch größer.
+- Nachtrag 11.12.2026: Auf Nutzerwunsch wieder der Tabellenbereich (10^3,8–10^8,16 K) als Standard für `cooling_function.{png,pdf}`; der erweiterte Bereich bleibt über `--t-range 1e2 1e12` möglich. Feststellung (Λ = 0 außerhalb der Tabelle) bleibt gültig.
