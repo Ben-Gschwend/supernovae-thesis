@@ -55,3 +55,21 @@ Legende: **[M]** = gemessen, **[V]** = Vermutung/Interpretation.
    Plot: [`cooling_function.pdf`](Praktikum_Datenzubereitung/grid_convergence_20261209/cooling_function.pdf)
 9. 128³ gegen Grenzfall Δx → 0: t_sf bei 128³ zu früh um ≈ 0 % (0,1) / 4 % (0,5) / 7 % (1) / 14 % (5) / 17 % (10) / 23 % (50) / 25 % (100 cm⁻³);
    R_sf zu klein um ≈ 0–4 % bis 5 cm⁻³ und 7–10 % bei 10–100 cm⁻³. Bei hohen Dichten Mindestwerte (Extrapolation unsicher).
+
+## Fragen an den Gruppenleiter (Stand 11.12.2026) mit Literaturhinweisen
+
+1. **Box 3 oder 4 R_sf?** – Keine direkte Literaturvorgabe gefunden. Kim & Ostriker 2015 (KO15): Auflösung Δx < R_sf/3 nötig
+   (wir: R_sf/32 bzw. R_sf/24). Inhomogenes (Zwei-Phasen-)Medium: R_sf ≈ 30 % größer als homogen → Reserve für 4 R_sf. [arXiv:1410.1537](https://arxiv.org/abs/1410.1537)
+2. **Overcooling: mit 256³ rechnen und auf 128³ herunterrechnen?** – Hirashima et al. 2023 schlagen genau das als Ausblick vor
+   (höher aufgelöste Trainingsdaten, Vorhersage auf grobes Gitter projizieren). [arXiv:2311.08460](https://arxiv.org/abs/2311.08460)
+3. **Welche Dichte bestimmt die Box?** – Literatur nutzt die **mittlere Dichte**: Eigenschaften hängen vor allem von ihr ab
+   (Zhang & Chevalier 2019, [arXiv:1807.06603](https://arxiv.org/abs/1807.06603); KO15: Impuls nur ≈ 5 % unter homogen bei gleicher
+   mittlerer Dichte; Martizzi et al. 2015, [arXiv:1409.4425](https://arxiv.org/abs/1409.4425): Skalierung im inhomogenen Fall „dazwischen“).
+4. **Zeitpunkt des Endzustands?** – Hirashima et al.: feste Zeit 0,1 Myr nach der Explosion = globaler Zeitschritt der Galaxiensimulation,
+   feste Box 60 pc, 64³ (≈ 1 pc). Achtung: 0,1 Myr ≈ 1 t_sf bei 0,1 cm⁻³, aber ≈ 50 t_sf bei 100 cm⁻³ → Spannung zu „t_end in t_sf“.
+5. **Welche Machzahlen?** – Haid et al. 2016 ([arXiv:1604.04395](https://arxiv.org/abs/1604.04395)): Impulsübertrag hängt von mittlerer
+   Dichte **und** Machzahl ab; Zhang & Chevalier 2019: höhere Machzahl → kühleres Inneres, weniger Impuls, Ausbreitung nicht schneller.
+6. **Wie viele Daten?** – Hirashima et al.: 100 Testfälle, Trainingsumfang nicht angegeben. float32: ≈ 42 MB pro 128³-Zustand.
+7. **Welche Felder?** – Hirashima et al.: Dichte, Temperatur, drei Geschwindigkeiten; log10 für ρ und T, Geschwindigkeiten nach
+   Vorzeichen getrennt logarithmiert; MSE-Loss. Unser Satz (ρ, P, v) ist gleichwertig (T ∝ P/ρ).
+   Folgearbeit mit Einsatz in Galaxiensimulation: Hirashima et al. 2025, ApJ 987, 86, [arXiv:2410.23346](https://arxiv.org/abs/2410.23346).
