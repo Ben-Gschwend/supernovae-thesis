@@ -49,3 +49,7 @@ Legende: **[M]** = gemessen, **[V]** = Vermutung/Interpretation.
 7. Grenzfall Δx → 0 im doppelt logarithmischen Plot (schwarze gestrichelte Linie): Sedov–Taylor bei der extrapolierten Schalenbildungszeit,
    R_sf,∞ ≈ 18,9 pc · n_H^−0,419 (flacher als 128³: 18,4 n^−0,437). Bei hohen Dichten nur untere Schätzung, da t_sf dort nicht konvergiert.
    Plot: [`grid_convergence_radius_vs_density.pdf`](Praktikum_Datenzubereitung/grid_convergence_20261209/grid_convergence_radius_vs_density.pdf)
+8. Kühlfunktion (Schure 2009): Maximum bei ≈ 10⁵ K, starke Kühlung 10⁵–10⁶ K, Kühlrate ∝ n². Frisch geschocktes Gas bei t_sf:
+   bei 0,1–10 cm⁻³ t_cool ≈ 0,5–0,6 t_sf, bei 50–100 cm⁻³ t_cool > t_sf → dort tragen mittelwarme (evtl. numerisch gemischte)
+   Gasanteile mehr bei → passt zu stärkerem Overcooling bei hoher Dichte [V].
+   Plot: [`cooling_function.pdf`](Praktikum_Datenzubereitung/grid_convergence_20261209/cooling_function.pdf)
