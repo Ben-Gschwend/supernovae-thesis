@@ -46,3 +46,6 @@ Legende: **[M]** = gemessen, **[V]** = Vermutung/Interpretation.
    (Halbwertsradius, alle Dichten). Der Überschuss bei endlicher Auflösung ist komplett der Frontversatz von ≈ 0,55 Zellen;
    bei unendlicher Auflösung ist die Simulation exakt Sedov–Taylor. (Ein Fit über die Zeit glättet nur die Rundungssprünge.)
    Plot: [`radius_extrapolation_dx0.pdf`](Praktikum_Datenzubereitung/grid_convergence_20261209/radius_extrapolation_dx0.pdf)
+7. Grenzfall Δx → 0 im doppelt logarithmischen Plot (schwarze Sterne): Sedov–Taylor bei der extrapolierten Schalenbildungszeit,
+   R_sf,∞ ≈ 18,9 pc · n_H^−0,419 (flacher als 128³: 18,4 n^−0,437). Bei hohen Dichten nur untere Schätzung, da t_sf dort nicht konvergiert.
+   Plot: [`grid_convergence_radius_vs_density.pdf`](Praktikum_Datenzubereitung/grid_convergence_20261209/grid_convergence_radius_vs_density.pdf)

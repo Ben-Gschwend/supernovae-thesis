@@ -233,6 +233,25 @@ def plot_radius_vs_density(runs, prefix: Path) -> tuple[list[str], dict]:
         fits[str(res)] = {"measured": power_law_fit(n, rs, rs_err), "sedov": power_law_fit(n, st, st_err)}
         points[str(res)] = {str(d): {"r_sf_pc": float(rs[i]), "r_st_at_tsf_pc": float(st[i])}
                             for i, d in enumerate(DENSITIES)}
+    # Grenzfall Δx → 0: Sedov–Taylor bei der auf unendliche Auflösung extrapolierten Schalenbildungszeit.
+    # t_sf je Gitter = Parabelscheitel der Heißgasmasse; Extrapolation erster Ordnung t_∞ = t₂₅₆ + (t₂₅₆ − t₁₂₈).
+    # Fehler: Größe der Extrapolation |t_∞ − t₂₅₆| (mindestens halber Snapshot-Abstand) → ΔR/R = 0,4 Δt/t.
+    from .analyze_tsf_convergence import time_markers
+
+    t_inf, t_inf_err = [], []
+    for d in DENSITIES:
+        tp = {res: time_markers(runs[res][d]["time_kyr"], runs[res][d]["hot_mass_msun"]) for res in (128, 256)}
+        t256, t128 = tp[256]["parabel"], tp[128]["parabel"]
+        t_inf.append(t256 + (t256 - t128))
+        t_inf_err.append(max(abs(t256 - t128), tp[256]["dt_snapshot"] / 2))
+    t_inf, t_inf_err = np.array(t_inf), np.array(t_inf_err)
+    r_inf = np.array([r_sedov_pc(t, d, runs[256][d]["energy_erg"]) for t, d in zip(t_inf, DENSITIES)])
+    r_inf_err = 0.4 * r_inf * t_inf_err / t_inf
+    fit_inf = power_law_fit(n, r_inf, r_inf_err)
+    fits["dx0"] = {"sedov_at_extrapolated_tsf": fit_inf}
+    points["dx0"] = {str(d): {"t_sf_inf_kyr": float(t), "t_sf_inf_err_kyr": float(e), "r_st_pc": float(r),
+                              "r_st_err_pc": float(re)}
+                     for d, t, e, r, re in zip(DENSITIES, t_inf, t_inf_err, r_inf, r_inf_err)}
     rmax = max(max(v[0].max(), v[2].max()) for v in data.values())
     for ax, log in ((axes[0], True), (axes[1], False)):
         line = (np.geomspace(n.min() / 1.5, n.max() * 1.5, 300) if log
@@ -249,6 +268,10 @@ def plot_radius_vs_density(runs, prefix: Path) -> tuple[list[str], dict]:
                         label=(f"{res}³ Sedov–Taylor bei $t_{{sf}}$: $R_{{ST}} = {fs['prefactor']:.3g}\\,"
                                f"\\mathrm{{pc}}\\;n^{{{fs['exponent']:.3f}\\pm{fs['exponent_err']:.3f}}}$"))
             ax.plot(line, fs["prefactor"] * line ** fs["exponent"], "--", color=c, lw=1.5)
+        ax.errorbar(n, r_inf, yerr=r_inf_err, fmt="*", color="k", ms=10, capsize=3, zorder=4,
+                    label=(f"Δx → 0: Sedov–Taylor bei $t_{{sf,\\infty}}$: $R = {fit_inf['prefactor']:.3g}\\,"
+                           f"\\mathrm{{pc}}\\;n^{{{fit_inf['exponent']:.3f}\\pm{fit_inf['exponent_err']:.3f}}}$"))
+        ax.plot(line, fit_inf["prefactor"] * line ** fit_inf["exponent"], ":", color="k", lw=1.8)
         ax.set(xlabel="Wasserstoffdichte $n_H$ (cm$^{-3}$)", ylabel="Radius bei Schalenbildung (pc)")
         if log:
             ax.set(xscale="log", yscale="log", title="doppelt logarithmisch")
