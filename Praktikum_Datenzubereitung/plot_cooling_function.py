@@ -67,6 +67,8 @@ def number_densities(n_h_phys: float):
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--t-range", type=float, nargs=2, default=(1e2, 1e12),
+                        help="Temperaturbereich der x-Achse in K (außerhalb der Tabelle: keine Kühlung im Code).")
     parser.add_argument("--output-prefix", type=Path,
                         default=HERE / "grid_convergence_20261209" / "cooling_function")
     args = parser.parse_args(argv)
@@ -76,7 +78,7 @@ def main(argv=None) -> int:
     sf = shock["shell_formation"]["256"]
 
     col = dict(zip(DENSITIES, plt.cm.viridis(np.linspace(0, 0.92, len(DENSITIES)))))
-    fmt = FuncFormatter(lambda v, _: f"$10^{{{int(round(np.log10(v)))}}}$")
+    fmt = FuncFormatter(lambda v, _: f"$10^{{{int(round(np.log10(v)))}}}$" if int(round(np.log10(v))) % 2 == 0 else "")
     fig, axes = plt.subplots(1, 3, figsize=(19, 5.6))
 
     ax = axes[0]
@@ -119,7 +121,13 @@ def main(argv=None) -> int:
     ax.legend(fontsize=7, ncol=2, loc="upper left")
 
     for ax in axes:
-        ax.set_xlim(10**3.8, 10**8.16)
+        ax.set_xlim(*args.t_range)
+        # Außerhalb der Tabelle liefert astronomix Λ = 0 (``_evaluate_piecewise_power_law``).
+        for lo, hi in ((args.t_range[0], T[0]), (T[-1], args.t_range[1])):
+            if hi > lo:
+                ax.axvspan(lo, hi, color="0.85", zorder=0)
+                ax.text(np.sqrt(lo * hi), 0.5, "Λ = 0\n(außerhalb der\nTabelle: keine\nKühlung im Code)",
+                        transform=ax.get_xaxis_transform(), ha="center", va="center", fontsize=8, color="0.3")
         ax.set_xlabel("Temperatur T [K]")
         ax.grid(True, which="both", alpha=0.25)
         ax.xaxis.set_major_formatter(fmt)
