@@ -268,10 +268,9 @@ def plot_radius_vs_density(runs, prefix: Path) -> tuple[list[str], dict]:
                         label=(f"{res}³ Sedov–Taylor bei $t_{{sf}}$: $R_{{ST}} = {fs['prefactor']:.3g}\\,"
                                f"\\mathrm{{pc}}\\;n^{{{fs['exponent']:.3f}\\pm{fs['exponent_err']:.3f}}}$"))
             ax.plot(line, fs["prefactor"] * line ** fs["exponent"], "--", color=c, lw=1.5)
-        ax.errorbar(n, r_inf, yerr=r_inf_err, fmt="*", color="k", ms=10, capsize=3, zorder=4,
-                    label=(f"Δx → 0: Sedov–Taylor bei $t_{{sf,\\infty}}$: $R = {fit_inf['prefactor']:.3g}\\,"
+        ax.plot(line, fit_inf["prefactor"] * line ** fit_inf["exponent"], "--", color="k", lw=1.8, zorder=4,
+                label=(f"Δx → 0: Sedov–Taylor bei $t_{{sf,\\infty}}$: $R = {fit_inf['prefactor']:.3g}\\,"
                            f"\\mathrm{{pc}}\\;n^{{{fit_inf['exponent']:.3f}\\pm{fit_inf['exponent_err']:.3f}}}$"))
-        ax.plot(line, fit_inf["prefactor"] * line ** fit_inf["exponent"], ":", color="k", lw=1.8)
         ax.set(xlabel="Wasserstoffdichte $n_H$ (cm$^{-3}$)", ylabel="Radius bei Schalenbildung (pc)")
         if log:
             ax.set(xscale="log", yscale="log", title="doppelt logarithmisch")
