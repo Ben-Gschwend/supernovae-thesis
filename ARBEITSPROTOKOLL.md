@@ -3087,3 +3087,15 @@ Beim Betrachten von `grid_convergence_20261209/grid_convergence_radius_vs_densit
 ## 2026-12-11 – Literatursuche zu den Fragen an den Gruppenleiter (Claude)
 
 - Fragenliste des Nutzers (Box 3/4 R_sf, 256³→128³ gegen Overcooling, Box-Dichte, Endzeit, Machzahlen, Datenumfang, Felder) mit Literaturhinweisen in `NOTIZEN.md` („Fragen an den Gruppenleiter“) abgelegt. Geprüfte Quellen: Kim & Ostriker 2015 (arXiv:1410.1537, über Suchzusammenfassung), Hirashima et al. 2023 (arXiv:2311.08460, Volltext durch Hilfsagent gelesen: 64³-Voxel, 60 pc, Ausgabe 0,1 Myr nach Explosion, Felder ρ, T, v mit log-Normierung, 100 Testfälle, Trainingsumfang/Dichten/Machzahlen nicht angegeben), Hirashima et al. 2025 (ApJ 987, 86, arXiv:2410.23346, nur Abstract), Martizzi et al. 2015, Zhang & Chevalier 2019, Haid et al. 2016 (nur Abstracts/Suchzusammenfassungen). Aussagen aus Suchzusammenfassungen sind vor Zitieren in der Arbeit im Volltext zu prüfen.
+
+## 2026-12-14 – Speicherplatz: alte Mach-Kalibrierungsdaten gelöscht (Claude)
+
+- **Ausgangslage:** Home-Verzeichnis (NFS-Quota 100 GB) zu 93 % belegt (7,2 GB frei).
+- **Analyse:** Größte Posten waren die Medien-Snapshots der Mach-Sweeps. Laut Manifest nutzt der aktuelle 20er-Mach-Sweep (`supernova_20_valid_machsweep_projectplot_gifs_20261120`) als Anfangszustände 17 Medien aus `mach_turbgen_solenoidal_implicit_cfl1_t2_20261119` (25 GB) und 3 aus `mach_turbgen_solenoidal_implicit_cfl0p1_t2_20261119_retry3` (3,8 GB). Diese bleiben erhalten.
+- **Auf ausdrückliche Nutzeranweisung gelöscht:**
+  - `Praktikum_Datenzubereitung/mach_calibration_snapshots_compgpu13_retry3/` (~15 GB): Kalibrierung vom 11.11.2026 (alte Forcierung, `forcing_amplitude` 3/9/15, 12 Medien mit je 32 Snapshots) samt Unterordner `supernova_phase2_10valid/` (alte 10er-Supernova-Serie, Ende 17.11.). Ergebnisse dieser Serie sind nur noch über die früheren Protokolleinträge nachvollziehbar.
+  - `Praktikum_Datenzubereitung/mach_calibration/` (~0,3 GB): erste Kalibrierung vom 10.11.2026 (Amplituden 3/6/9).
+  - Außerhalb des Projekts: alte Codex-CLI-Versionen in `~/.codex/packages/standalone/releases/` (außer 0.174.0/0.175.0), ~3,5 GB.
+- Kein Manifest der aktuellen Mach- oder Sedov-Batches verwies auf die gelöschten Ordner (geprüft per Suche in allen `*.json`).
+- **Ergebnis:** 25 GB frei (76 % belegt).
+- **Offen:** Die aktuellen Medien-NPZ speichern alle 33 Snapshots (`states`, je ~1,27 GB). Eine Reduktion auf den Endzustand (`primitive_state`) würde ~27 GB sparen, aber die Zeitentwicklung verwerfen – Nutzerentscheidung ausstehend. pip-/micromamba-Cache (~7 GB) noch nicht geleert.
