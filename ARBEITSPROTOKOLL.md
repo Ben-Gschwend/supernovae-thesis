@@ -3127,3 +3127,17 @@ Beim Betrachten von `grid_convergence_20261209/grid_convergence_radius_vs_densit
   2. **Auch die Sedov-/Schalenbildungsläufe** (Gitterstudie) nutzen denselben Standard. Wo das dichte Schalengas in einem Schritt unter den Floor fallen würde, wird nicht gekühlt; da dt ∝ Δx, hängt das von der Auflösung ab. Ob und wie stark das t_sf und die Nichtkonvergenz bei hohen Dichten beeinflusst, ist **offen** [V] – nicht geprüft.
   3. Die dv→Machzahl-Zuordnung für 50/100 cm⁻³ ist vorläufig.
 - **Vorschlag (offen, mit Nutzer/Gruppenleiter abzustimmen):** Für die Trainingsdaten `clamp_to_floor=True` zusammen mit `max_cooling_fraction` (z. B. 0,3) oder dem Kühl-Auflösungsbegrenzer testen; Vergleichslauf Revert gegen Klemmen für ein Medium (10 cm⁻³, 100 pc) und einen Sedov-Fall (z. B. 100 cm⁻³, 128³). Dafür ist eine Skriptoption nötig (die Overlay-Skripte setzen die Parameter nicht) und eine neue GPU-Freigabe.
+
+## 2026-12-14 – Start Vergleichstest Floor-Behandlung der Kühlung (Claude)
+
+- **Freigabe:** Nutzer am 14.12.2026: „Du kannst die runs auch selber starten, solange die gpus nicht belegt sind“; GPU-Auswahl über `autocvd` (nur freie GPUs).
+- **Code (Originaldateien des Overlays unverändert):**
+  - `measure_homogeneous_shell_formation.py`: optionale Umgebungsvariablen `ASTRO_COOLING_CLAMP_TO_FLOOR` und `ASTRO_COOLING_MAX_FRACTION` ersetzen beim Start `clamp_to_floor`/`max_cooling_fraction` der Schure-Kühlung; ohne Variablen unverändertes Verhalten. Die verwendeten Werte stehen neu in den Metadaten (`cooling_clamp_to_floor`, `cooling_max_cooling_fraction`). Hinweis: Der SHA256 dieses Diagnoseskripts ändert sich damit gegenüber älteren Manifesten.
+  - Neu `medium_cooling_variant.py`: startet das Overlay-`anfangsmedium.py` mit denselben Umgebungsvariablen; Sidecar `<output>.cooling_override.json`.
+  - CPU-Prüfung: In beiden Pfaden liefert der Cooling-Builder `clamp_to_floor=True`, `max_cooling_fraction=0.3`.
+- **Läufe** (`Praktikum_Datenzubereitung/cooling_floor_test_20261214/`, Launcher `run_cooling_floor_test.py`, Status in `manifest.json`), alle mit `clamp_to_floor=True`, `max_cooling_fraction=0.3`, sonst identische Eingaben/Argumente wie die Referenzläufe mit Revert:
+  - `sedov_nh100_128_clamp` (Referenz `sedov_scaled_shell_formation_20261209_2p5x/nh100_schure`, 128³, ≈ 75 min erwartet) – GPU 7
+  - `sedov_nh100_64_clamp` (Referenz `..._grid64/nh100_schure`, 64³, wenige Minuten) – GPU 8
+  - `medium_nh10_dv1p5_clamp` (Referenz `mach_turbgen_solenoidal_implicit_cfl1_t2_20261119/nh10p0_dv1p5`, Box 100 pc, mit Snapshots ≈ 1,2 GB) – GPU 9
+  - Host `compgpu1` (TITAN Xp), gestartet 14.12.2026 per `setsid nohup` (kein Zellij-Pane). Nicht erneut starten; Manifest prüfen.
+- **Zweck:** Prüfen, ob Klemmen statt Revert (a) den Machzahl-Sprung beseitigt und das Medium kühler/stationär macht, (b) t_sf bei 100 cm⁻³ verschiebt und die 64³/128³-Abweichung verkleinert.
