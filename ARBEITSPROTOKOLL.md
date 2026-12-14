@@ -2860,6 +2860,13 @@ Dieses Protokoll dokumentiert den wesentlichen Arbeitsverlauf des Praktikums und
 - **Quelle:** [OpenAI-Dokumentation „Remote connections“](https://learn.chatgpt.com/docs/remote-connections), Abschnitt „Connect to an SSH host“.
 - **Nächster Schritt:** Host in der Desktop-App hinzufügen, `/export/home/bgschwen/supernovae-thesis` als Remote-Projekt wählen und prüfen, ob der Nutzer in der App im Projekt chatten kann. Die Zellij-Sitzung bleibt separat verfügbar.
 
+## 2026-12-14 – Codex Remote-Control Pairing versucht
+
+- **Ziel:** Auf Nutzerwunsch `codex remote-control pair` ausführen, um den serverseitigen Chat mit der lokalen ChatGPT/Codex-App zu verbinden.
+- **Versuch:** `codex remote-control start` wurde mit Nutzerfreigabe außerhalb der Sandbox ausgeführt. Ergebnis: Ein App-Server läuft bereits, wird aber nicht durch `codex app-server daemon` verwaltet; es wurde kein neuer Daemon gestartet. Danach wurde `codex remote-control pair --json` mit Nutzerfreigabe ausgeführt.
+- **Ergebnis:** Der Pairing-Endpunkt antwortete mit HTTP 403 „Multi-factor authentication required“. Es wurde kein Pairing-Code erzeugt. Keine MFA-Daten oder Geheimnisse protokolliert.
+- **Nächster Schritt/offen:** Der Nutzer muss die erforderliche MFA für die Codex-Anmeldung auf dem Server abschließen; danach Pairing erneut versuchen. Offen bleibt, ob Remote Control auf diesem Linux-Server die bestehende Konversation in der lokalen Desktop-App öffnen kann. Die unterstützte SSH-Projektverbindung bleibt ein separater Weg.
+
 ## 2026-12-09 – 256³: erster Lauf abgeschlossen (0,5 cm⁻³) (Claude)
 
 - n_H = 0,5 cm⁻³ (`compgpu8` GPU 2) `complete` um ≈ 20:34 MEZ, Laufzeit ≈ 70 min, Returncode 0, Boxrand ungestört, Schalenbildung `measured`.
@@ -3099,3 +3106,12 @@ Beim Betrachten von `grid_convergence_20261209/grid_convergence_radius_vs_densit
 - Kein Manifest der aktuellen Mach- oder Sedov-Batches verwies auf die gelöschten Ordner (geprüft per Suche in allen `*.json`).
 - **Ergebnis:** 25 GB frei (76 % belegt).
 - **Offen:** Die aktuellen Medien-NPZ speichern alle 33 Snapshots (`states`, je ~1,27 GB). Eine Reduktion auf den Endzustand (`primitive_state`) würde ~27 GB sparen, aber die Zeitentwicklung verwerfen – Nutzerentscheidung ausstehend. pip-/micromamba-Cache (~7 GB) noch nicht geleert.
+
+## 2026-12-14 – Zuordnung dv → Machzahl aus dem 20er-Mach-Sweep (Claude)
+
+- **Ziel (Nutzer):** Für die Trainingsdaten pro Lauf Dichte und Ziel-Machzahl (ggf. k) vorgeben; dafür aus dem Sweep vom 19.11. ablesen, welches dv welche Machzahl liefert.
+- **Neues Skript:** `Praktikum_Datenzubereitung/analyze_mach_calibration.py` (nur CPU). Liest die Snapshot-NPZ der 20 Läufe (`mach_turbgen_solenoidal_implicit_cfl1_t2_20261119`, die drei 100-cm⁻³-Läufe dv 2/2,5/3 aus `..._cfl0p1_..._retry3`), berechnet die Machzahl-Zeitreihen (räumliches Mittel der lokalen Machzahl wie in der Sweep-Tabelle, dazu massengewichtet) und mittelt über t = 1,5–2 (Codezeit). Ausgabe in `mach_mapping_20261214/`: `mach_mapping.{png,pdf,json}`, Zwischenspeicher `mach_timeseries.json`.
+- **Skalierungsannahme [V, aus den Codeeinheiten abgeleitet]:** v₀ = √(p₀/ρ₀) hängt nur von T_ref = 10⁴ K und μ ab, die Zeiteinheit ist L/v₀. Ohne Kühlung ist das Medium in Codeeinheiten für jede Box gleich; die Kühlung geht über t_cool/t_cross ∝ 1/(n_H·L) ein. Bei gleichem k (Boxeinheiten) und dv sollte die Machzahl daher nur von n_H·L abhängen. Sweep: n_H·L = 10/100/1000/10⁴ pc cm⁻³ (alle Boxen 100 pc); neue Boxen L = 4 R_sf (256³-Fit): n_H·L ≈ 20 (0,1) … 1035 (100 cm⁻³), also innerhalb des Sweeps. Nicht durch einen Lauf in einer anderen Boxgröße bestätigt.
+- **Ergebnis (Fit M = a·dv^b je n_H·L, Interpolation in log n_H·L):** benötigtes dv für M = 0,25/0,5/1/2/3: 0,1 cm⁻³: 0,42/0,74/1,31/2,32/3,24; 1: 0,44/0,78/1,36/2,40/3,33; 10: 0,46/0,84/1,53/2,78/3,95; 100: 0,49/0,93/1,79/3,43/5,02 (vollständig im JSON). dv < 1 und dv > 3 liegen außerhalb des gemessenen Bereichs (Extrapolation des Fits).
+- **Auffälligkeit (offen):** Bei n_H·L ≥ 1000 (10 und 100 cm⁻³ im Sweep) springt die Machzahl im **letzten** gespeicherten Zustand (t = 2, = `primitive_state`, also SN-Startzustand) um +10–30 % gegenüber den Snapshots davor (z. B. 100 cm⁻³, dv 2,5: 1,37 → 1,76); der Median von P/ρ fällt von 2,17 auf 1,20 (nh10, dv 1,5), Maximum von 3,4 auf 1,5. Bei n_H·L = 10–100 kaum Effekt. `primitive_state` ist identisch mit dem letzten Snapshot. Laut `_time_loop.py` werden Zwischen- und Endzustand gleich aufgezeichnet (Zustand nach einem vollständigen Schritt); Kühlung läuft im Schritt vor der Hydro-Entwicklung. Ursache **nicht geklärt**. Folgen: (1) Die End-Machzahlen der Sweep-Tabelle (KONTEXT) sind bei 10/100 cm⁻³ höher als das stationäre Mittel; (2) die damaligen SN-Läufe starteten von diesen Endzuständen. Vor den Trainingsdaten klären (z. B. kurzer CPU/GPU-Test mit dichter Ausgabe um t_end, Endzustand gegen den Zustand einen Schritt vorher). Für die neuen Boxen betrifft es vor allem 50/100 cm⁻³ (n_H·L ≈ 700–1000).
+- **Weitere Beobachtung:** Bei n_H·L ≥ 1000 und dv = 1 sinkt die Machzahl über die ganze Laufzeit langsam (nicht ganz stationär).
