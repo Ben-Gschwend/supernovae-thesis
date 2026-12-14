@@ -3155,3 +3155,15 @@ Beim Betrachten von `grid_convergence_20261209/grid_convergence_radius_vs_densit
 ## 2026-12-14 – Datensatzgröße bei Hirashima et al. (Claude)
 
 - Korrektur zum Eintrag vom 11.12.2026 („Trainingsumfang nicht angegeben“ galt nur für das Workshop-Paper arXiv:2311.08460): Hirashima et al. 2025 (ApJ, arXiv:2410.23346, HTML v2 durch Hilfsagent gelesen): „Our dataset includes 400 simulations using 300 for training and 100 for testing.“ Variiert wurde offenbar nur der Turbulenz-Seed (Wolke 10⁶ M☉, Radius 60 pc fest); Eingabe 64³ Voxel / 60 pc, Vorhersage 0,1 Myr. Hirashima et al. 2023 (MNRAS, arXiv:2302.00026, HTML v3): 300 Simulationen mit verschiedenen Seeds, 48-fache Augmentation (Spiegelungen × Achsentausch), 32³ Voxel / 60 pc. Validierungsanteil in beiden nicht angegeben. Vor Zitat im PDF prüfen.
+
+## 2026-12-14 – Entscheidung Professor: 256³ ab n_H ≥ 10 cm⁻³, auf 128³ heruntergerechnet (Nutzer)
+
+- **Entscheidung (laut Nutzer, nach Gespräch mit dem Professor):** Trainingsdaten für Dichten **n_H ≥ 10 cm⁻³** werden mit **256³** simuliert und anschließend auf **128³** heruntergerechnet, um das numerische Overcooling bei hohen Dichten zu verringern. Für n_H < 10 cm⁻³ gilt implizit weiter 128³ (nicht ausdrücklich bestätigt – offen).
+- **Grundlage:** Gitterstudie – t_sf bei 128³ gegenüber 256³ zu früh um ≈ 9 / 13 / 14 % (10 / 50 / 100 cm⁻³), gegenüber 5 cm⁻³ ≈ 7 %.
+- **Offene Umsetzungspunkte (Vorschläge Claude):**
+  - Herunterrechnen konservativ: je 2×2×2 Zellen Masse, Impuls und Gesamtenergie summieren/mitteln und daraus ρ, v, P berechnen (nicht P und v direkt mitteln) → Masse, Impuls, Energie exakt erhalten.
+  - Auch das turbulente Medium bei 256³ erzeugen (konsistenter Anfangszustand), Emulator-Eingabe = heruntergerechnetes Medium.
+  - Hardware: 256³ passt nicht auf TITAN Xp (OOM 10,1 GiB am 09.12.); A100/H100/H200 nötig. SN-Lauf 256³ ≈ 70 min (A100); Mediumlauf 256³ nicht gemessen.
+  - Speicher: nur die heruntergerechneten 128³-Zustände dauerhaft speichern (≈ 42 MB), 256³ (≈ 335 MB/Zustand) nur für wenige Kontrollfälle.
+  - Auch 256³ ist bei 10–100 cm⁻³ nicht konvergiert (gegenüber Δx → 0 noch ≈ 9–14 % zu früh, untere Schätzung) – Overcooling wird verringert, nicht beseitigt.
+  - Unabhängig davon offen: Floor-Behandlung der Kühlung (Klemmen + harter Boden) vor den Trainingsdaten festlegen.
