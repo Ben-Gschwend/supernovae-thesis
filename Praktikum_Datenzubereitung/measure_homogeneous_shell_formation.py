@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import os
 
 import jax
 import jax.numpy as jnp
@@ -12,33 +11,15 @@ from astronomix._modules._cooling._cooling import get_effective_molecular_weight
 
 from Praktikum_Datenzubereitung import supernovae_turbolenz as original
 
+import cooling_variants  # liegt im selben Verzeichnis (Aufruf per Dateipfad)
+
 
 HOT_GAS_TEMPERATURE_K = 2.0e4
 SOLAR_MASS_G = 1.988409870698051e33
 BOUNDARY_PRESSURE_TOLERANCE = 0.01
 
-# Optionale Floor-Behandlung der Kühlung (Test 14.12.2026). Ohne Umgebungsvariablen bleibt der
-# astronomix-Standard (clamp_to_floor=False: Update verwerfen, wenn es unter den Floor fiele).
-#   ASTRO_COOLING_CLAMP_TO_FLOOR=1     → auf den Floor klemmen
-#   ASTRO_COOLING_MAX_FRACTION=0.3     → höchstens 30 % Temperaturabfall pro Schritt
-COOLING_OVERRIDE = {
-    key: value for key, value in (
-        ("clamp_to_floor", os.environ.get("ASTRO_COOLING_CLAMP_TO_FLOOR")),
-        ("max_cooling_fraction", os.environ.get("ASTRO_COOLING_MAX_FRACTION")),
-    ) if value not in (None, "")
-}
-COOLING_OVERRIDE = {
-    key: (value.strip().lower() in ("1", "true", "yes") if key == "clamp_to_floor" else float(value))
-    for key, value in COOLING_OVERRIDE.items()
-}
-if COOLING_OVERRIDE:
-    _build_cooling = original.build_schure2009_cie_cooling
-
-    def _build_cooling_with_override(*args, **kwargs):
-        config, params = _build_cooling(*args, **kwargs)
-        return config, params._replace(**COOLING_OVERRIDE)
-
-    original.build_schure2009_cie_cooling = _build_cooling_with_override
+# Optionale Kühlvarianten (Klemmen, Kappe, Boden) über Umgebungsvariablen, siehe cooling_variants.py.
+cooling_variants.patch_cooling_builder(original)
 
 
 def _record_snapshots(cells, hot_pressure_ratio):
@@ -121,10 +102,7 @@ def main():
     config, params, variables, state, medium_time, energy, cooling, _, cooling_params, method = (
         original._build_phase_two(primitive, medium, args)
     )
-    if COOLING_OVERRIDE:
-        print(f"Kühlparameter überschrieben: {COOLING_OVERRIDE} → "
-              f"clamp_to_floor={cooling_params.clamp_to_floor}, "
-              f"max_cooling_fraction={cooling_params.max_cooling_fraction}", flush=True)
+    print(f"Kühlvariante: {cooling_variants.describe(cooling_params)}", flush=True)
     cells = primitive.shape[1]
     scaling = original._physical_scaling_from_metadata(medium)
     box = scaling.box_size_pc
@@ -137,6 +115,7 @@ def main():
     threshold = scaling.temperature_code_from_kelvin(HOT_GAS_TEMPERATURE_K) / mu
     recorder, records, cell_counts = _record_snapshots(cells, threshold)
     config = config._replace(return_snapshots=False, activate_snapshot_callback=True)
+    config = cooling_variants.apply_floor(config)
     # Keep the cadence ceiling from the original full-snapshot path.
     params = params._replace(dt_max=min(params.dt_max, args.duration / args.num_snapshots))
     print(f"FD-Riemann: {cells}³, L={box:.4g} pc, dx={dx:.4g} pc, Cooling={cooling}, "
@@ -170,6 +149,7 @@ def main():
         "cooling_floor_temperature_k": medium.get("cooling_floor_temperature_k"),
         "cooling_clamp_to_floor": bool(cooling_params.clamp_to_floor),
         "cooling_max_cooling_fraction": float(cooling_params.max_cooling_fraction),
+        "cooling_variant": cooling_variants.describe(cooling_params),
         "injected_energy_erg": energy * scaling.energy_unit_erg,
         "explosion_radius_code": args.explosion_radius, "smoothing_cells": args.smoothing_cells,
         "hot_gas_temperature_k": HOT_GAS_TEMPERATURE_K,

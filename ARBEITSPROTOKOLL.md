@@ -3167,3 +3167,9 @@ Beim Betrachten von `grid_convergence_20261209/grid_convergence_radius_vs_densit
   - Speicher: nur die heruntergerechneten 128³-Zustände dauerhaft speichern (≈ 42 MB), 256³ (≈ 335 MB/Zustand) nur für wenige Kontrollfälle.
   - Auch 256³ ist bei 10–100 cm⁻³ nicht konvergiert (gegenüber Δx → 0 noch ≈ 9–14 % zu früh, untere Schätzung) – Overcooling wird verringert, nicht beseitigt.
   - Unabhängig davon offen: Floor-Behandlung der Kühlung (Klemmen + harter Boden) vor den Trainingsdaten festlegen.
+
+## 2026-12-14 – Antworten des Professors zum Trainingsdatensatz (Nutzer)
+
+- **Festlegungen (laut Nutzer):** Box **L = 4 R_sf**; Endzeit der Supernova **10 t_sf**; Antriebsskala **k fest** (bisher k = 2–6); Felder wie bisher (ρ, P, v_x, v_y, v_z); Auflösung 128³ für n_H < 10 cm⁻³, 256³ für n_H ≥ 10 cm⁻³ (auf 128³ heruntergerechnet; in den Testläufen zusätzlich als 256³ gespeichert).
+- **Geplante Testläufe (Nutzer):** n_H = 0,1 und 100 cm⁻³ × M = 0,5 und 2; bei 100 cm⁻³ zusätzlich mit Klemmen + Kappe + Boden; zusätzlich die vier 100-cm⁻³-Läufe auch in 128³ zum Vergleich → 10 Läufe (Medium + SN).
+- **Hinweis Claude [Abschätzung]:** Nach der Schalenbildung wächst R ≈ R_sf·(t/t_sf)^0,25–0,29 → bei 10 t_sf R ≈ 1,8–1,95 R_sf, die halbe Box ist 2 R_sf. Der Schock erreicht damit bis 10 t_sf voraussichtlich den Rand der periodischen Box (in turbulentem Medium in dünnen Kanälen früher). Vor den Trainingsdaten prüfen (z. B. homogener 64³-Lauf bis 10 t_sf, wenige Minuten).

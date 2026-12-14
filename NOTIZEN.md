@@ -101,3 +101,6 @@ Legende: **[M]** = gemessen, **[V]** = Vermutung/Interpretation.
 
 12. **Prof (14.12.2026):** Ab n_H ≥ 10 cm⁻³ mit 256³ simulieren und auf 128³ heruntersampeln (gegen Overcooling).
     Unter 10 cm⁻³ weiterhin 128³ (noch bestätigen). Herunterrechnen konservativ (Masse, Impuls, Energie je 2×2×2 Zellen).
+13. **Prof (14.12.2026):** Box 4 R_sf, Endzeit 10 t_sf, k fest, Felder ρ, P, v. Testläufe: 0,1 / 100 cm⁻³ × M 0,5 / 2,
+    bei 100 cm⁻³ auch Klemmen+Kappe+Boden und zusätzlich 128³ zum Vergleich (10 Läufe).
+    Achtung [Abschätzung]: bei 10 t_sf ist R ≈ 1,9 R_sf ≈ halbe Box → Schock erreicht vermutlich den Rand.
