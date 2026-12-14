@@ -69,7 +69,9 @@ Legende: **[M]** = gemessen, **[V]** = Vermutung/Interpretation.
    feste Box 60 pc, 64³ (≈ 1 pc). Achtung: 0,1 Myr ≈ 1 t_sf bei 0,1 cm⁻³, aber ≈ 50 t_sf bei 100 cm⁻³ → Spannung zu „t_end in t_sf“.
 5. **Welche Machzahlen?** – Haid et al. 2016 ([arXiv:1604.04395](https://arxiv.org/abs/1604.04395)): Impulsübertrag hängt von mittlerer
    Dichte **und** Machzahl ab; Zhang & Chevalier 2019: höhere Machzahl → kühleres Inneres, weniger Impuls, Ausbreitung nicht schneller.
-6. **Wie viele Daten?** – Hirashima et al.: 100 Testfälle, Trainingsumfang nicht angegeben. float32: ≈ 42 MB pro 128³-Zustand.
+6. **Wie viele Daten?** – Hirashima et al. 2025 (ApJ, arXiv:2410.23346): **400 Simulationen, 300 Training / 100 Test**
+   (nur Turbulenz-Seed variiert, Wolke 10⁶ M☉ / 60 pc fest). Hirashima et al. 2023 (MNRAS, arXiv:2302.00026): 300 Simulationen
+   (verschiedene Seeds), dazu 48-fache Augmentation durch Spiegeln und Achsentausch. float32: ≈ 42 MB pro 128³-Zustand.
 7. **Welche Felder?** – Hirashima et al.: Dichte, Temperatur, drei Geschwindigkeiten; log10 für ρ und T, Geschwindigkeiten nach
    Vorzeichen getrennt logarithmiert; MSE-Loss. Unser Satz (ρ, P, v) ist gleichwertig (T ∝ P/ρ).
    Folgearbeit mit Einsatz in Galaxiensimulation: Hirashima et al. 2025, ApJ 987, 86, [arXiv:2410.23346](https://arxiv.org/abs/2410.23346).
