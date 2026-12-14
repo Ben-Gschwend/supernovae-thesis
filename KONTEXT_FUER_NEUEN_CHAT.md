@@ -91,6 +91,7 @@ Die historischen Mediumläufe verwendeten implizites Schure-CIE-Cooling aus dem 
 - Für den ChatGPT-Desktopzugriff auf dieses entfernte Projekt ist die offizielle SSH-Verbindung vorgesehen: Desktop-App `Settings > Connections > SSH`, Host `compgpu1.iwr.uni-heidelberg.de`, Nutzer `pq`, danach `/export/home/bgschwen/supernovae-thesis` als Projektordner öffnen. Voraussetzung ist, dass SSH vom Desktop zum Server funktioniert und `codex` im Login-Shell-PATH liegt.
 - Die separate Zellij-Sitzung `codex-desktop-chat` läuft im Projektverzeichnis, Codex CLI 0.175.0 in Pane `terminal_1`. Die Desktop-App muss SSH-Verbindung und Projektöffnung noch durchführen; ob die bestehende CLI-Konversation in der App auftaucht, ist offen. Sie kann stattdessen einen eigenen Chat am selben Remote-Projekt öffnen.
 - `codex remote-control start` wurde wegen Sandbox-Schreibschutz auf `~/.codex/app-server-daemon/daemon.lock` nicht gestartet; dieser experimentelle Pairing-Pfad ist nicht der dokumentierte SSH-Projektweg.
+- Auf ausdrücklichen Nutzerwunsch wurde am 14.12.2026 `codex remote-control start` außerhalb der Sandbox versucht. Es meldete einen bereits laufenden, nicht durch Codex verwalteten App-Server. `codex remote-control pair --json` erreichte den Pairing-Endpunkt, erhielt aber HTTP 403 „Multi-factor authentication required“; kein Pairing-Code ausgegeben. Nach MFA-Anmeldung erneut versuchen. Details stehen im Arbeitsprotokoll vom 14.12.2026.
 - Details/Quelle im Arbeitsprotokoll-Eintrag vom 09.12.2026 „Codex-Chat in separater Zellij-Sitzung für ChatGPT Desktop vorbereitet“.
 
 ## Zentrale Dateien
@@ -106,3 +107,8 @@ Die historischen Mediumläufe verwendeten implizites Schure-CIE-Cooling aus dem 
 - Sedov–Taylor-Referenz mit Cooling: Phasenmodell (Cioffi et al. 1988, PDS t^(2/7), MCS t^(1/4)), Dünnschalen-ODE oder 1D-Kugelsimulation mit derselben Kühltabelle. Details im Arbeitsprotokoll vom 09.12.2026.
 - Ursache der konstanten Abweichung t_sf ≈ 0,65 · t_sf(KO15, Gl. 22) prüfen (Temperaturkonvention μ≈0,6 gegen KO15 1,27; Kühltabelle; Auflösung).
 
+
+## Offener Kühlungsbefund (14.12.2026) – vor neuen Läufen beachten
+
+- astronomix-Standard `CoolingParams.clamp_to_floor=False`: Eine Zelle, deren Kühlupdate unter den Floor (10⁴ K) fiele, wird in diesem Schritt **gar nicht** gekühlt. Bei starker Kühlung (n_H·L ≳ 1000 pc cm⁻³) bleibt warmes Gas dadurch künstlich warm; der auf t_end gekürzte letzte Schritt kühlt plötzlich (Machzahl-Sprung im gespeicherten Endzustand der 10-/100-cm⁻³-Media des 20er-Sweeps). Nachweis: Log/Energiezeitreihe `nh10p0_dv1p5` und CPU-Einzelzelltest `Praktikum_Datenzubereitung/mach_mapping_20261214/cooling_revert_test.py`. Einfluss auf die Gitterstudie (t_sf) offen. Details im Arbeitsprotokoll vom 14.12.2026.
+- dv→Machzahl-Zuordnung: `Praktikum_Datenzubereitung/analyze_mach_calibration.py`, Ausgaben `mach_mapping_20261214/` (für 50/100 cm⁻³ vorläufig).

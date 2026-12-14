@@ -82,3 +82,11 @@ Legende: **[M]** = gemessen, **[V]** = Vermutung/Interpretation.
   schon → daraus massengewichtete Machzahl M(t) = √(2 E_kin / (γ(γ−1) E_int)) zur Stationaritätsprüfung. Zusätzlich vorgesehen:
   kinetisches Energiespektrum je Snapshot (`SnapshotSettings.return_kinetic_energy_spectrum`, prüft die Antriebsskala k) – vor Nutzung
   mit dem FD-Riemann-Pfad testen.
+
+## Kühlung: Floor-„Revert“ (14.12.2026) – wichtig
+
+10. Würde eine Zelle in einem Zeitschritt unter 10⁴ K abkühlen, verwirft astronomix (Standard `clamp_to_floor=False`) die **ganze**
+    Kühlung dieser Zelle in diesem Schritt [M: Code + CPU-Einzelzelltest]. Bei starker Kühlung (hohe Dichte, große Box) kühlt warmes Gas
+    dadurch fast nie → Medium zu warm; der kurze Schlussschritt bis t_end kühlt dann plötzlich → Machzahl-Sprung im Endzustand.
+    Betrifft vermutlich auch die Schalenbildung in der Gitterstudie (Einfluss offen [V]). Vor den Trainingsdaten klären
+    (Vorschlag: `clamp_to_floor=True` + `max_cooling_fraction`).
