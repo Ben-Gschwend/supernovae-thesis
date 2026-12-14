@@ -73,3 +73,12 @@ Legende: **[M]** = gemessen, **[V]** = Vermutung/Interpretation.
 7. **Welche Felder?** – Hirashima et al.: Dichte, Temperatur, drei Geschwindigkeiten; log10 für ρ und T, Geschwindigkeiten nach
    Vorzeichen getrennt logarithmiert; MSE-Loss. Unser Satz (ρ, P, v) ist gleichwertig (T ∝ P/ρ).
    Folgearbeit mit Einsatz in Galaxiensimulation: Hirashima et al. 2025, ApJ 987, 86, [arXiv:2410.23346](https://arxiv.org/abs/2410.23346).
+
+## Plan Trainingsdaten – Speicherung (Stand 14.12.2026)
+
+- Vom Medium nur den **Endzustand** speichern (Standard von `anfangsmedium.py`, ohne `--save-snapshots`); SN-Startzustand nicht extra speichern
+  (aus Medium + Einbringungsparametern rekonstruierbar).
+- **Kleine Diagnosen des Mediums** (Nutzer: gewünscht): Zeitreihen von Masse, Gesamt-, innerer und kinetischer Energie speichert das Skript
+  schon → daraus massengewichtete Machzahl M(t) = √(2 E_kin / (γ(γ−1) E_int)) zur Stationaritätsprüfung. Zusätzlich vorgesehen:
+  kinetisches Energiespektrum je Snapshot (`SnapshotSettings.return_kinetic_energy_spectrum`, prüft die Antriebsskala k) – vor Nutzung
+  mit dem FD-Riemann-Pfad testen.
