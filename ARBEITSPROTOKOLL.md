@@ -3141,3 +3141,13 @@ Beim Betrachten von `grid_convergence_20261209/grid_convergence_radius_vs_densit
   - `medium_nh10_dv1p5_clamp` (Referenz `mach_turbgen_solenoidal_implicit_cfl1_t2_20261119/nh10p0_dv1p5`, Box 100 pc, mit Snapshots ≈ 1,2 GB) – GPU 9
   - Host `compgpu1` (TITAN Xp), gestartet 14.12.2026 per `setsid nohup` (kein Zellij-Pane). Nicht erneut starten; Manifest prüfen.
 - **Zweck:** Prüfen, ob Klemmen statt Revert (a) den Machzahl-Sprung beseitigt und das Medium kühler/stationär macht, (b) t_sf bei 100 cm⁻³ verschiebt und die 64³/128³-Abweichung verkleinert.
+
+## 2026-12-14 – Ergebnis Vergleichstest Floor-Behandlung (Claude)
+
+- Alle drei Läufe fertig (Manifest `Praktikum_Datenzubereitung/cooling_floor_test_20261214/manifest.json`, GPUs 7/8/9 auf compgpu1): 64³ ≈ 3 min, Medium ≈ 53 min, 128³ ≈ 76 min. Auswertung `Praktikum_Datenzubereitung/cooling_floor_test_20261214/compare_cooling_floor.py` → `cooling_floor_medium.{png,pdf}`, `cooling_floor_summary.json`.
+- **Sedov 100 cm⁻³ (Gitterstudie):** Klemmen + 30-%-Kappe ändert bis t_sf praktisch nichts: Heißgasmasse bis t_sf max. 3·10⁻⁵ (64³) bzw. 5·10⁻⁶ (128³) relativ; t_sf 1,384/1,602 kyr (argmax) und M_hot,max 199,6/215,6 M☉ wie mit Revert. Danach ≤ 6 % (64³) bzw. ≤ 1,3 % (128³). → Die Revert-Einstellung erklärt die t_sf-Nichtkonvergenz der Gitterstudie **nicht**; die Ergebnisse der Gitterstudie bleiben gültig.
+- **Medium 10 cm⁻³, dv 1,5, Box 100 pc (n·L = 1000):** stark verschieden.
+  - Machzahl (t = 1,5–1,95): Revert 0,75 ± 0,01, Klemmen **1,22 ± 0,02**; Endwert Revert 0,96 (Sprung), Klemmen 1,17 (kein Sprung).
+  - Median P/ρ: Revert 2,14 (Gas ≈ 2·10⁴ K, ungekühlt), Klemmen 0,80; σ(ln ρ): 0,22 gegen **0,46** (doppelte Dichteschwankung).
+  - **Neue Auffälligkeit (Klemmen):** 92 % des Volumens bzw. 88 % der Masse liegen im Endzustand **unter** dem Floor (P/ρ < 1,03), Minimum P/ρ = 0,17 (≈ 1700 K). Ursache [V]: adiabatische Expansion kühlt Gas unter 10⁴ K, und weder Floor (wirkt nur auf Zellen oberhalb) noch Heizung (`heating_rate` = 0) bringen es zurück; unterhalb 10^3,8 K kühlt die Tabelle nicht. Physikalisch für ein 10⁴-K-Modell fragwürdig.
+- **Folgerungen:** (1) Für die Trainingsdaten (Medium + SN) ist die Floor-Behandlung entscheidend, für die reine Schalenbildung im homogenen Medium nicht. (2) Mit Klemmen entsteht ein nahezu isothermes Medium mit höherer Machzahl bei gleichem dv → die dv→Machzahl-Zuordnung muss für hohe n·L neu kalibriert werden. (3) Offen: Gas unter dem Floor zusätzlich auf 10⁴ K anheben (z. B. konstante Heizung oder harter Temperaturboden) – mit Gruppenleiter abstimmen.

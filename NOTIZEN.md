@@ -90,3 +90,7 @@ Legende: **[M]** = gemessen, **[V]** = Vermutung/Interpretation.
     dadurch fast nie → Medium zu warm; der kurze Schlussschritt bis t_end kühlt dann plötzlich → Machzahl-Sprung im Endzustand.
     Betrifft vermutlich auch die Schalenbildung in der Gitterstudie (Einfluss offen [V]). Vor den Trainingsdaten klären
     (Vorschlag: `clamp_to_floor=True` + `max_cooling_fraction`).
+11. Test Revert gegen Klemmen (14.12.2026): **Sedov/Gitterstudie unverändert** (t_sf identisch bei 64³ und 128³) [M].
+    **Medium stark verändert** [M]: bei 10 cm⁻³ (Box 100 pc) Machzahl 0,75 → 1,22, Dichteschwankung doppelt, kein Sprung mehr.
+    Aber mit Klemmen liegt ≈ 90 % des Gases unter 10⁴ K (bis ≈ 1700 K) – Expansion kühlt, nichts heizt zurück. Offen: Heizung/harter Boden?
+    Plot: [`cooling_floor_medium.pdf`](Praktikum_Datenzubereitung/cooling_floor_test_20261214/cooling_floor_medium.pdf)

@@ -1,0 +1,74 @@
+{
+  "medium": {
+    "Revert (Standard)": {
+      "mach_mean_t1p5_1p95": 0.7487464547157288,
+      "mach_std": 0.011394540779292583,
+      "mach_final": 0.9627782702445984,
+      "T_median_t1p5_1p95": 2.1437129974365234,
+      "T_median_final": 1.1963248252868652,
+      "sigma_lnrho_t1p5_1p95": 0.219109907746315
+    },
+    "Klemmen + 30 %-Kappe": {
+      "mach_mean_t1p5_1p95": 1.2173864841461182,
+      "mach_std": 0.01870637759566307,
+      "mach_final": 1.172269344329834,
+      "T_median_t1p5_1p95": 0.8036442399024963,
+      "T_median_final": 0.815809965133667,
+      "sigma_lnrho_t1p5_1p95": 0.4567883610725403
+    }
+  },
+  "sedov": {
+    "64": {
+      "revert": {
+        "bracket_kyr": [
+          1.3112825443186042,
+          1.4583870157999836
+        ],
+        "hot_mass_msun": 199.62967203814625,
+        "radius_pc": 2.450020411414348,
+        "snapshot_index": 19,
+        "status": "measured",
+        "time_kyr": 1.3841853704969935
+      },
+      "clamp": {
+        "bracket_kyr": [
+          1.3112762772445417,
+          1.4583789581333317
+        ],
+        "hot_mass_msun": 199.6234715327938,
+        "radius_pc": 2.450020411414348,
+        "snapshot_index": 19,
+        "status": "measured",
+        "time_kyr": 1.3841784639255776
+      },
+      "max_rel_diff_hot_mass_until_tsf": 3.1060038766593604e-05,
+      "max_rel_diff_hot_mass_all": 0.05702693344463796
+    },
+    "128": {
+      "revert": {
+        "bracket_kyr": [
+          1.530145653313806,
+          1.6750774964870028
+        ],
+        "hot_mass_msun": 215.60172785012097,
+        "radius_pc": 2.450020411414348,
+        "snapshot_index": 22,
+        "status": "measured",
+        "time_kyr": 1.6020503520231273
+      },
+      "clamp": {
+        "bracket_kyr": [
+          1.5301470602079832,
+          1.6750791591801215
+        ],
+        "hot_mass_msun": 215.60154082791774,
+        "radius_pc": 2.450020411414348,
+        "snapshot_index": 22,
+        "status": "measured",
+        "time_kyr": 1.6020517589173047
+      },
+      "max_rel_diff_hot_mass_until_tsf": 5.022202370052834e-06,
+      "max_rel_diff_hot_mass_all": 0.012546760123076478
+    }
+  }
+}

@@ -36,8 +36,10 @@
       ],
       "gpu": 7,
       "log": "sedov_nh100_128_clamp.log",
-      "status": "running",
-      "start_utc": "2026-12-14T11:02:42.592819+00:00"
+      "status": "complete",
+      "start_utc": "2026-12-14T11:02:42.592819+00:00",
+      "returncode": 0,
+      "finish_utc": "2026-12-14T12:18:17.235710+00:00"
     },
     {
       "id": "sedov_nh100_64_clamp",
@@ -69,8 +71,10 @@
       ],
       "gpu": 8,
       "log": "sedov_nh100_64_clamp.log",
-      "status": "running",
-      "start_utc": "2026-12-14T11:02:42.592878+00:00"
+      "status": "complete",
+      "start_utc": "2026-12-14T11:02:42.592878+00:00",
+      "returncode": 0,
+      "finish_utc": "2026-12-14T11:05:50.461185+00:00"
     },
     {
       "id": "medium_nh10_dv1p5_clamp",
@@ -140,8 +144,10 @@
       ],
       "gpu": 9,
       "log": "medium_nh10_dv1p5_clamp.log",
-      "status": "running",
-      "start_utc": "2026-12-14T11:02:42.592885+00:00"
+      "status": "complete",
+      "start_utc": "2026-12-14T11:02:42.592885+00:00",
+      "returncode": 0,
+      "finish_utc": "2026-12-14T11:55:43.681440+00:00"
     }
   ]
 }
