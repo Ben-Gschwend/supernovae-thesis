@@ -3230,3 +3230,4 @@ Beim Betrachten von `grid_convergence_20261209/grid_convergence_radius_vs_densit
   - `nh100_M2_kkb_128`: keine weitere GPU frei; Warteschleife (aus der Claude-Sitzung, alle ≈ 2 min Startversuch auf compgpu14/10/8/7/9/11) startet ihn auf der ersten freien GPU.
   - compgpu1: alle TITAN Xp teilbelegt; compgpu13: kein SSH-Zugang (Schlüssel abgelehnt).
 - **Anlauf geprüft:** Nach ≈ 1 min alle 11 Medien ohne Fehler, Fortschritt 3,5–75 %.
+- Nachtrag: `nh100_M2_kkb_128` wurde von der Warteschleife auf **compgpu9 GPU 3** gestartet (14:08 UTC, autocvd stufte die GPU als frei ein; vorher ≈ 3 GB Speicher belegt gemeldet). Damit laufen alle 12 Fälle.
