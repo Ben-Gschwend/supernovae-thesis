@@ -3219,3 +3219,14 @@ Beim Betrachten von `grid_convergence_20261209/grid_convergence_radius_vs_densit
 - **Setup:** homogen, Schure-Kühlung (Standard/Revert), 64³, Box L = 4 R_sf aus dem 256³-Fit (199,0 pc bzw. 10,35 pc), Einbringung 2/1 Zellen, Ende 10 t_sf (1012 bzw. 19,3 kyr), 200 Diagnosezeitpunkte; `prepare-scaled --reference-fit 18.57 -0.428 27.04 -0.573 --allow-boundary-contact`.
 - **Ergebnis:** Schockradius (Kugelmittel, Δx-Raster) bei 2/5/10 t_sf: 1,19/1,56/**1,94** R_sf (0,1 cm⁻³) und 1,19/1,50/**1,88** R_sf (100 cm⁻³); Boxhälfte = 2 R_sf. Bei 0,1 cm⁻³ steigt der Druck an den Boxflächen ab **9,05 t_sf** um > 1 % (bis 34 % bei 10 t_sf) → Schock erreicht den Rand kurz vor Ende. Bei 100 cm⁻³ keine Randstörung (max. 0,06 %).
 - **Interpretation (vorsichtig):** Im homogenen Fall passt 10 t_sf bei 4 R_sf gerade noch (100 cm⁻³) bzw. nicht ganz (0,1 cm⁻³, letzte ≈ 10 %). Im turbulenten Medium laufen Teile der Front in dünnen Kanälen voraus → Randkontakt dort früher zu erwarten. 64³ ist grob (Δx = R_sf/16); Radius auf ≈ 1 Zelle genau. Optionen zur Abstimmung: Box 5 R_sf (Boxhälfte 2,5 R_sf; Δx bei 128³ = R_sf/25,6) oder Endzeit ≈ 8 t_sf, oder Randkontakt am Ende in Kauf nehmen.
+
+## 2026-12-19 – Start der 12 Testläufe (Claude, mit Nutzerfreigabe)
+
+- **Freigabe:** Nutzer 19.12.2026: zuerst die 12 Testläufe, danach Entscheidung Box 5 R_sf oder Endzeit 8 t_sf. GPUs nur frei (autocvd), Läufe auf mehreren Knoten.
+- **Vorbereitung:** `run_training_test prepare /export/data/bgschwen/supernovae-thesis/training_test_20261219` (Manifest dort; je Fall Verzeichnis mit `status.json`, `.claim`, Logs).
+- **Verteilung (Start ≈ 14:15 MEZ, Runner per `setsid -f nohup`, SSH mit `HostKeyAlias`):**
+  - 256³: `nh100_M0p5_revert_256`, `nh100_M2_revert_256` → compgpu11 GPU 2/3 (H100 95 GB); `nh100_M0p5_kkb_256`, `nh100_M2_kkb_256` → compgpu14 GPU 1/2 (A100 40 GB)
+  - 128³: vier 0,1-cm⁻³-Fälle → compgpu10 GPU 4–7; `nh100_M0p5_revert_128`, `nh100_M2_revert_128` → compgpu8 GPU 2/7; `nh100_M0p5_kkb_128` → compgpu7 GPU 3 (alle A100 40 GB)
+  - `nh100_M2_kkb_128`: keine weitere GPU frei; Warteschleife (aus der Claude-Sitzung, alle ≈ 2 min Startversuch auf compgpu14/10/8/7/9/11) startet ihn auf der ersten freien GPU.
+  - compgpu1: alle TITAN Xp teilbelegt; compgpu13: kein SSH-Zugang (Schlüssel abgelehnt).
+- **Anlauf geprüft:** Nach ≈ 1 min alle 11 Medien ohne Fehler, Fortschritt 3,5–75 %.
