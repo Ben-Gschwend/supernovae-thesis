@@ -55,7 +55,7 @@
       "input": "nh0p1_schure_medium.npz",
       "output": "nh0p1_schure_supernova.npz",
       "log": "nh0p1_schure.log",
-      "status": "running",
+      "status": "complete",
       "command": [
         "/export/home/bgschwen/micromamba/envs/pde/bin/python",
         "-u",
@@ -83,7 +83,22 @@
       ],
       "host": "compgpu1",
       "cuda_visible_devices": 8,
-      "start_utc": "2026-12-19T12:53:33.127084+00:00"
+      "start_utc": "2026-12-19T12:53:33.127084+00:00",
+      "finish_utc": "2026-12-19T13:02:15.210987+00:00",
+      "returncode": 0,
+      "shell_formation": {
+        "bracket_kyr": [
+          91.052999510134,
+          101.27165776097692
+        ],
+        "hot_mass_msun": 1863.4629380461251,
+        "radius_pc": 49.75215579188942,
+        "snapshot_index": 19,
+        "status": "measured",
+        "time_kyr": 96.12848928399583
+      },
+      "box_boundary_disturbed": true,
+      "diagnostic": "Supernova-Metadaten, Schnitte und Zeiten bestanden die Prüfung."
     },
     {
       "hydrogen_number_density_cm3": 100.0,
@@ -115,7 +130,7 @@
       "input": "nh100_schure_medium.npz",
       "output": "nh100_schure_supernova.npz",
       "log": "nh100_schure.log",
-      "status": "running",
+      "status": "complete",
       "command": [
         "/export/home/bgschwen/micromamba/envs/pde/bin/python",
         "-u",
@@ -143,7 +158,22 @@
       ],
       "host": "compgpu1",
       "cuda_visible_devices": 9,
-      "start_utc": "2026-12-19T12:53:33.133760+00:00"
+      "start_utc": "2026-12-19T12:53:33.133760+00:00",
+      "finish_utc": "2026-12-19T13:01:58.317672+00:00",
+      "returncode": 0,
+      "shell_formation": {
+        "bracket_kyr": [
+          1.3526487858829346,
+          1.5456196814562135
+        ],
+        "hot_mass_msun": 197.57906543810847,
+        "radius_pc": 2.4253989216275884,
+        "snapshot_index": 15,
+        "status": "measured",
+        "time_kyr": 1.4492603413574263
+      },
+      "box_boundary_disturbed": false,
+      "diagnostic": "Supernova-Metadaten, Schnitte und Zeiten bestanden die Prüfung."
     }
   ]
 }

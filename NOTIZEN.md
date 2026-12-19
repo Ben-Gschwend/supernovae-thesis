@@ -104,3 +104,6 @@ Legende: **[M]** = gemessen, **[V]** = Vermutung/Interpretation.
 13. **Prof (14.12.2026):** Box 4 R_sf, Endzeit 10 t_sf, k fest, Felder ρ, P, v. Testläufe: 0,1 / 100 cm⁻³ × M 0,5 / 2,
     bei 100 cm⁻³ auch Klemmen+Kappe+Boden und zusätzlich 128³ zum Vergleich (10 Läufe).
     Achtung [Abschätzung]: bei 10 t_sf ist R ≈ 1,9 R_sf ≈ halbe Box → Schock erreicht vermutlich den Rand.
+14. 64³-Test bis 10 t_sf, Box 4 R_sf [M]: Front bei 10 t_sf = 1,94 R_sf (0,1 cm⁻³) bzw. 1,88 R_sf (100 cm⁻³), halbe Box 2 R_sf.
+    Bei 0,1 cm⁻³ erreicht die Störung den Rand ab ≈ 9 t_sf (homogen; turbulent eher früher). → 5 R_sf oder Endzeit ≈ 8 t_sf? (Prof fragen)
+    Nebenbefund: Boden hebt die Umgebung um 3,4 % an (μ 0,590 vs. 0,61) – vereinheitlichen.
