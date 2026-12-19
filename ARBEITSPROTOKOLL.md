@@ -3260,3 +3260,9 @@ Beim Betrachten von `grid_convergence_20261209/grid_convergence_radius_vs_densit
 - **Erreichte Machzahl im Medium** (Volumenmittel |v|/c_s, t = 1,5–2): Revert 2,04 (0,1) bzw. 2,07 (100) → Zuordnung trifft M = 2 (auch bei dv = 3,59 außerhalb des Sweepbereichs). KKB 1,59 (0,1) bzw. 2,51 (100) → KKB verschiebt die Machzahl (bei 0,1 wärmer, da Boden statt Unterkühlung; bei 100 kälter, da kein Verwerfen der Kühlung) → dv-Kalibrierung mit KKB nötig, falls KKB Standard wird. Anteil T < 9900 K am Mediumende: Revert 81 % (0,1) bzw. 10 % (100), KKB 0 %.
 - GIFs: in den Fallordnern unter `/export/data/bgschwen/supernovae-thesis/training_test_6rsf_20261219/`, verkleinerte Kopien (git-ignoriert) in `Praktikum_Datenzubereitung/training_test_6rsf_20261219/gifs/`.
 - **Folgerung (Vorschlag, Entscheidung Nutzer/Prof.):** 6 R_sf reicht bis 10 t_sf; 5 R_sf (Boxhälfte 2,5) wäre bei R_max ≈ 2,4–2,5 R_sf zu knapp.
+
+## 2026-12-19 – Vergleichsläufe mit Box 5 R_sf (M = 2, 128³) gestartet (Claude, mit Nutzerfreigabe)
+
+- **Freigabe:** Nutzer: „ich will noch einen run mit 5rsf machen zum vergleichen“.
+- **Setup:** wie die 6-R_sf-Läufe, `prepare --box-factor 5 --mach 2 --cells 128` → `/export/data/bgschwen/supernovae-thesis/training_test_5rsf_20261219/`. L = 248,8 pc (0,1) bzw. 12,94 pc (100), Δx = 1,943 bzw. 0,1011 pc (= R_sf/25,6), dv = 2,33 bzw. 3,52.
+- **Start:** ≈ 18:50 UTC; compgpu8 GPUs 2/5/7 und compgpu10 GPU 7 (autocvd, vorher frei). Alle vier Medien laufen fehlerfrei an.
