@@ -111,7 +111,7 @@ def prepare(output_dir: Path, end_time_kyr: float) -> None:
 
 def _scaled_setups(densities, cells, end_time_factor, reference_manifest,
                     injection_cells=INJECTION_CELLS, smoothing_cells=SMOOTHING_CELLS,
-                    allow_boundary_contact=False, late_fit_parameters=None):
+                    allow_boundary_contact=False, late_fit_parameters=None, reference_fit=None):
     if cells < 8 or cells % 2:
         raise ValueError("--cells muss gerade und mindestens 8 sein.")
     if not math.isfinite(end_time_factor) or end_time_factor <= 1:
@@ -135,6 +135,12 @@ def _scaled_setups(densities, cells, end_time_factor, reference_manifest,
         missing = [density for density in densities if density not in measured]
         if missing:
             raise ValueError(f"Im Referenzmanifest fehlen belastbare Messwerte für n_H={missing}.")
+
+    if reference_fit is not None:
+        if measured:
+            raise ValueError("--reference-fit und --reference-manifest schließen sich aus.")
+        r_a, r_b, t_a, t_b = reference_fit
+        measured = {density: (r_a * density**r_b, t_a * density**t_b) for density in densities}
 
     beta = sedov_energy_constant()
     late = _late_fit_reference(late_fit_parameters) if allow_boundary_contact else {}
@@ -205,11 +211,12 @@ def _scaled_setups(densities, cells, end_time_factor, reference_manifest,
 def prepare_scaled(output_dir, densities, cells, end_time_factor, reference_manifest, with_adiabatic,
                    injection_cells=INJECTION_CELLS, smoothing_cells=SMOOTHING_CELLS,
                    allow_boundary_contact=False, late_fit_parameters=LATE_FIT_PARAMETERS,
-                   num_snapshots=SNAPSHOTS):
+                   num_snapshots=SNAPSHOTS, reference_fit=None):
     if num_snapshots < 2:
         raise ValueError("--num-snapshots muss mindestens 2 sein.")
     setups = _scaled_setups(densities, cells, end_time_factor, reference_manifest,
-                            injection_cells, smoothing_cells, allow_boundary_contact, late_fit_parameters)
+                            injection_cells, smoothing_cells, allow_boundary_contact, late_fit_parameters,
+                            reference_fit)
     manifest = {
         "solver": "FD_RIEMANN_IDEAL_GAS",
         "original_source_sha256": _source_hashes(),
@@ -219,6 +226,8 @@ def prepare_scaled(output_dir, densities, cells, end_time_factor, reference_mani
         "injection_rule": {"explosion_radius_cells": injection_cells, "smoothing_cells": smoothing_cells,
                            "pc_cap": None},
         "reference_manifest": str(reference_manifest.resolve()) if reference_manifest else None,
+        "reference_fit": ({"r_sf_pc": [reference_fit[0], reference_fit[1]], "t_sf_kyr": [reference_fit[2], reference_fit[3]],
+                           "form": "A * n_H**b"} if reference_fit else None),
         "analytic_reference": "Kim & Ostriker (2015), Gl. 7–8, https://arxiv.org/abs/1410.1537",
         "allow_boundary_contact": allow_boundary_contact,
         "cfl": CFL, "num_snapshots": num_snapshots, "explosion_energy_erg": ENERGY_ERG,
@@ -452,6 +461,8 @@ def main() -> int:
     scaled.add_argument("--end-time-factor", type=float, default=SCALED_END_TIME_FACTOR,
                         help="Endzeit als Vielfaches von t_sf (Standard: %(default)s).")
     scaled.add_argument("--reference-manifest", type=Path, help="Nutze gemessene Schalenbildungsradien und -zeiten.")
+    scaled.add_argument("--reference-fit", type=float, nargs=4, metavar=("R_A", "R_B", "T_A", "T_B"),
+                        help="R_sf = R_A n^R_B pc und t_sf = T_A n^T_B kyr, z. B. 256³-Fit: 18.57 -0.428 27.04 -0.573.")
     scaled.add_argument("--with-adiabatic", action="store_true", help="Erzeuge zusätzlich adiabatische Kontrollfälle.")
     scaled.add_argument("--injection-cells", type=float, default=INJECTION_CELLS,
                         help="Nominaler Einbringungsradius in Zellen (Standard: %(default)s).")
@@ -478,7 +489,7 @@ def main() -> int:
         prepare_scaled(output_dir, args.densities, args.cells, args.end_time_factor,
                        args.reference_manifest, args.with_adiabatic,
                        args.injection_cells, args.smoothing_cells, args.allow_boundary_contact,
-                       args.late_fit_parameters, args.num_snapshots)
+                       args.late_fit_parameters, args.num_snapshots, args.reference_fit)
         return 0
     return run(output_dir, args.max_parallel, args.wait_for_gpu)
 

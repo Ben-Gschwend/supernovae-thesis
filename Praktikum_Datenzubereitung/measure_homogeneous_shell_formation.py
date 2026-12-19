@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import argparse
 import json
+import sys
+from pathlib import Path
 
 import jax
 import jax.numpy as jnp
@@ -22,7 +25,24 @@ BOUNDARY_PRESSURE_TOLERANCE = 0.01
 cooling_variants.patch_cooling_builder(original)
 
 
-def _record_snapshots(cells, hot_pressure_ratio):
+def _parse_full_state_args():
+    """Eigene Zusatzoptionen vor dem Original-Parser aus sys.argv entfernen.
+
+    --full-state-dir DIR    vollständige 3D-Zustände (float32, Felder wie primitive_state) als .npy speichern
+    --full-state-every N    jeden N-ten aufgezeichneten Zeitpunkt speichern (Index 0 = Startzustand nach
+                            der Einbringung, letzter Index = Endzeit; Standard 1)
+    """
+    parser = argparse.ArgumentParser(add_help=False)
+    parser.add_argument("--full-state-dir", type=Path, default=None)
+    parser.add_argument("--full-state-every", type=int, default=1)
+    extra, rest = parser.parse_known_args(sys.argv[1:])
+    sys.argv = [sys.argv[0], *rest]
+    if extra.full_state_every < 1:
+        raise ValueError("--full-state-every muss mindestens 1 sein.")
+    return extra
+
+
+def _record_snapshots(cells, hot_pressure_ratio, full_state_dir=None, full_state_every=1):
     coords = np.arange(cells, dtype=float) + 0.5 - cells / 2
     r_squared = coords[:, None, None]**2 + coords[None, :, None]**2 + coords[None, None, :]**2
     bins = np.sqrt(r_squared).astype(np.int32).ravel()
@@ -31,7 +51,14 @@ def _record_snapshots(cells, hot_pressure_ratio):
     device_bins = jnp.asarray(bins)
     records = []
 
-    def store(time, plane, sums, hot_mass, face_delta, valid):
+    saved_states = []
+
+    def store(time, plane, sums, hot_mass, face_delta, valid, *full):
+        index = len(records)
+        if full and index % full_state_every == 0:
+            name = f"state_{index:04d}.npy"
+            np.save(full_state_dir / name, np.asarray(full[0], dtype=np.float32))
+            saved_states.append({"record_index": index, "time_code": float(time), "file": name})
         records.append((float(time), np.array(plane), np.array(sums),
                         float(hot_mass), float(face_delta), np.array(valid)))
 
@@ -51,10 +78,11 @@ def _record_snapshots(cells, hot_pressure_ratio):
         valid = jnp.stack([
             jnp.all(jnp.isfinite(state)), (jnp.min(rho) > 0) & (jnp.min(pressure) > 0),
         ])
-        jax.debug.callback(store, time, state[..., cells // 2], sums, hot_mass, face_delta, valid,
+        full = (state,) if full_state_dir is not None else ()
+        jax.debug.callback(store, time, state[..., cells // 2], sums, hot_mass, face_delta, valid, *full,
                            ordered=True)
 
-    return record, records, cell_counts
+    return record, records, cell_counts, saved_states
 
 
 def shock_radii(profiles, dx, search_floor):
@@ -97,7 +125,10 @@ def shell_formation(times, hot_mass, radii, face_delta, dx, box):
 
 
 def main():
+    full_state = _parse_full_state_args()
     args = original._parse_args()
+    if full_state.full_state_dir is not None:
+        full_state.full_state_dir.mkdir(parents=True, exist_ok=False)
     primitive, medium = original._load_medium(args.input)
     config, params, variables, state, medium_time, energy, cooling, _, cooling_params, method = (
         original._build_phase_two(primitive, medium, args)
@@ -113,7 +144,8 @@ def main():
         cooling_params.hydrogen_mass_fraction, cooling_params.metal_mass_fraction
     )
     threshold = scaling.temperature_code_from_kelvin(HOT_GAS_TEMPERATURE_K) / mu
-    recorder, records, cell_counts = _record_snapshots(cells, threshold)
+    recorder, records, cell_counts, saved_states = _record_snapshots(
+        cells, threshold, full_state.full_state_dir, full_state.full_state_every)
     config = config._replace(return_snapshots=False, activate_snapshot_callback=True)
     config = cooling_variants.apply_floor(config)
     # Keep the cadence ceiling from the original full-snapshot path.
@@ -171,6 +203,16 @@ def main():
             max_relative_boundary_pressure_change=face_delta,
             metadata_json=json.dumps(diagnostics, sort_keys=True),
         )
+    if full_state.full_state_dir is not None:
+        index = {"fields": {name.removesuffix("_index"): int(i) for name, i in medium["state_layout"].items()},
+                 "dtype": "float32", "shape": [len(medium["state_layout"]), cells, cells, cells],
+                 "time_unit_kyr": scaling.time_unit_myr * 1000, "medium_time_code": float(medium_time),
+                 "every": full_state.full_state_every, "num_records": len(records),
+                 "states": [{**entry, "time_kyr": entry["time_code"] * scaling.time_unit_myr * 1000}
+                            for entry in saved_states],
+                 "cooling_variant": cooling_variants.describe(cooling_params)}
+        (full_state.full_state_dir / "index.json").write_text(json.dumps(index, indent=1) + "\n")
+        print(f"{len(saved_states)} vollständige Zustände in {full_state.full_state_dir}", flush=True)
     print(f"Gespeichert: {args.output}. Schalenbildung: {shell}")
 
 
