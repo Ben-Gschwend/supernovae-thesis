@@ -35,6 +35,8 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 
+import numpy as np
+
 from .physikalische_einheiten import PhysicalScaling
 
 HERE = Path(__file__).resolve().parent
@@ -68,23 +70,36 @@ def _tag(x: float) -> str:
     return f"{x:g}".replace(".", "p")
 
 
-def _dv(n_h: float, mach: float) -> float:
-    for row in json.loads(MACH_MAPPING.read_text())["new_boxes"]:
-        if abs(row["n_H"] - n_h) < 1e-9:
-            return float(row["dv_for_mach"][str(mach)])
-    raise KeyError(f"Keine dv-Zuordnung für n_H={n_h}")
+def _dv(n_h: float, mach: float, box_pc: float) -> float:
+    """dv für Ziel-Machzahl: M = a dv^b je n·L aus den Sweep-Daten, a und b in log(n·L) interpoliert.
+
+    Gleiche Fitgewichte wie ``analyze_mach_calibration``; Stützstellen n·L = 10 … 10⁴ pc cm⁻³.
+    Für Box 4 R_sf stimmt das mit ``new_boxes`` überein (n·L ≤ 1000)."""
+    sweep = json.loads(MACH_MAPPING.read_text())["sweep"]
+    nls, la, bs = [], [], []
+    for key in sorted(sweep, key=float):
+        row = sweep[key]
+        w = 1.0 / np.maximum(np.asarray(row["std"]), 0.02)
+        b, loga = np.polyfit(np.log(row["dv"]), np.log(row["mach"]), 1, w=w)
+        nls.append(np.log10(float(key))); la.append(loga); bs.append(b)
+    x = np.log10(n_h * box_pc)
+    if not nls[0] <= x <= nls[-1]:
+        raise ValueError(f"n·L = {n_h * box_pc:g} außerhalb des Sweeps")
+    a, b = np.exp(np.interp(x, nls, la)), np.interp(x, nls, bs)
+    return float((mach / a) ** (1.0 / b))
 
 
-def case_setup(n_h: float, mach: float, variant: str, cells: int, base: Path) -> dict:
+def case_setup(n_h: float, mach: float, variant: str, cells: int, base: Path,
+               box_factor: float = BOX_FACTOR) -> dict:
     case_id = f"nh{_tag(n_h)}_M{_tag(mach)}_{variant}_{cells}"
     d = base / case_id
     r_sf = RSF_FIT[0] * n_h ** RSF_FIT[1]
     t_sf = TSF_FIT[0] * n_h ** TSF_FIT[1]
-    box = BOX_FACTOR * r_sf
+    box = box_factor * r_sf
     scaling = PhysicalScaling(box, n_h, TEMPERATURE_K, mean_molecular_weight=0.61)
     duration_code = END_TIME_FACTOR * t_sf / (1.0e3 * scaling.time_unit_myr)
     injection_cells, smoothing_cells = 4.0 * cells / 128, 2.0 * cells / 128
-    dv = _dv(n_h, mach)
+    dv = _dv(n_h, mach, box)
     medium = d / "medium.npz"
     medium_cmd = [
         PYTHON, "-u", str(MEDIUM_SCRIPT),
@@ -117,15 +132,17 @@ def case_setup(n_h: float, mach: float, variant: str, cells: int, base: Path) ->
             "medium_command": medium_cmd, "sn_command": sn_cmd}
 
 
-def prepare(base: Path) -> None:
+def prepare(base: Path, box_factor: float = BOX_FACTOR, mach: float | None = None,
+            cells: int | None = None) -> None:
     if (base / "manifest.json").exists():
         raise FileExistsError(f"{base}/manifest.json existiert bereits.")
     base.mkdir(parents=True, exist_ok=True)
-    cases = [case_setup(*c, base) for c in CASES]
+    selected = [c for c in CASES if (mach is None or c[1] == mach) and (cells is None or c[3] == cells)]
+    cases = [case_setup(*c, base, box_factor=box_factor) for c in selected]
     for case in cases:
         Path(case["dir"]).mkdir(exist_ok=False)
     manifest = {"created_utc": datetime.now(timezone.utc).isoformat(), "rsf_fit": RSF_FIT, "tsf_fit": TSF_FIT,
-                "box_factor": BOX_FACTOR, "end_time_factor": END_TIME_FACTOR, "medium": MEDIUM, "supernova": SN,
+                "box_factor": box_factor, "end_time_factor": END_TIME_FACTOR, "medium": MEDIUM, "supernova": SN,
                 "variant_env": VARIANT_ENV, "mach_mapping": str(MACH_MAPPING), "cases": cases}
     (base / "manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n")
     for c in cases:
@@ -201,13 +218,16 @@ def main(argv=None) -> int:
     sub = parser.add_subparsers(dest="command", required=True)
     p = sub.add_parser("prepare")
     p.add_argument("output_dir", type=Path)
+    p.add_argument("--box-factor", type=float, default=BOX_FACTOR, help="Box L = Faktor · R_sf (Standard 4)")
+    p.add_argument("--mach", type=float, default=None, help="nur Fälle mit dieser Ziel-Machzahl")
+    p.add_argument("--cells", type=int, choices=(128, 256), default=None, help="nur Fälle mit dieser Auflösung")
     r = sub.add_parser("run")
     r.add_argument("output_dir", type=Path)
     r.add_argument("--cells", type=int, choices=(128, 256), required=True)
     r.add_argument("--max-parallel", type=int, default=None)
     args = parser.parse_args(argv)
     if args.command == "prepare":
-        prepare(args.output_dir)
+        prepare(args.output_dir, args.box_factor, args.mach, args.cells)
     else:
         run(args.output_dir, args.cells, args.max_parallel)
     return 0
