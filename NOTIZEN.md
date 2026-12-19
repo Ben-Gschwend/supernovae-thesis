@@ -107,3 +107,5 @@ Legende: **[M]** = gemessen, **[V]** = Vermutung/Interpretation.
 14. 64³-Test bis 10 t_sf, Box 4 R_sf [M]: Front bei 10 t_sf = 1,94 R_sf (0,1 cm⁻³) bzw. 1,88 R_sf (100 cm⁻³), halbe Box 2 R_sf.
     Bei 0,1 cm⁻³ erreicht die Störung den Rand ab ≈ 9 t_sf (homogen; turbulent eher früher). → 5 R_sf oder Endzeit ≈ 8 t_sf? (Prof fragen)
     Nebenbefund: Boden hebt die Umgebung um 3,4 % an (μ 0,590 vs. 0,61) – vereinheitlichen.
+14. **Speicherort (19.12.2026):** Neue große Daten nach `/export/data/bgschwen/supernovae-thesis/` (≈ 1,1 TB frei, geteilt).
+    Im Repository nur Manifeste, Logs und kleine Auswertungen. `pdemu` dort bleibt vorerst.
