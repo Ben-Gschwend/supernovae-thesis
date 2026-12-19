@@ -3280,3 +3280,7 @@ Beim Betrachten von `grid_convergence_20261209/grid_convergence_radius_vs_densit
 
 - **Interpretation (vorsichtig):** 5 R_sf reicht in 3 von 4 Fällen, aber nicht für 100 cm⁻³ mit KKB (Kontakt ab 2,8 t_sf; ein einzelner Kanal heißen Gases). Mit Boxhälfte 2,5 R_sf und R_max ≈ 2,2–2,55 R_sf in den übrigen Fällen ist die Reserve dort gering. 6 R_sf: in allen Fällen kein Kontakt. Unterschiede in R_max zwischen den Boxen sind z. T. Zufall der Turbulenzrealisierung (gleicher Seed, aber andere Box/dv) → nur eine Realisierung je Fall.
 - GIFs unter `/export/data/bgschwen/supernovae-thesis/training_test_5rsf_20261219/`, verkleinert (git-ignoriert) in `Praktikum_Datenzubereitung/training_test_5rsf_20261219/gifs/`.
+
+## 2026-12-20 – Alle 12 Testläufe (4 R_sf) abgeschlossen
+
+- Alle 12 Fälle `complete`, keiner abgebrochen. 256³-Läufe beendet (UTC): `nh100_M0p5_revert_256` 18:47 (compgpu11), `nh100_M2_revert_256` 20:47 (compgpu11), `nh100_M0p5_kkb_256` 22:13 (compgpu14), `nh100_M2_kkb_256` 23:10 (compgpu14); Laufzeit Medium + SN ≈ 4,7–9,1 h. Die Frage, ob die M = 2-256³-Läufe gestoppt werden sollen, hat sich damit erledigt (nicht gestoppt). Wegen Randkontakt bei 4 R_sf sind die M = 2-Fälle nur eingeschränkt nutzbar; die M = 0,5-Fälle eignen sich für den Auflösungsvergleich 128³/256³.
