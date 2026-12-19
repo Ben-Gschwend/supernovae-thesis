@@ -3231,3 +3231,10 @@ Beim Betrachten von `grid_convergence_20261209/grid_convergence_radius_vs_densit
   - compgpu1: alle TITAN Xp teilbelegt; compgpu13: kein SSH-Zugang (Schlüssel abgelehnt).
 - **Anlauf geprüft:** Nach ≈ 1 min alle 11 Medien ohne Fehler, Fortschritt 3,5–75 %.
 - Nachtrag: `nh100_M2_kkb_128` wurde von der Warteschleife auf **compgpu9 GPU 3** gestartet (14:08 UTC, autocvd stufte die GPU als frei ein; vorher ≈ 3 GB Speicher belegt gemeldet). Damit laufen alle 12 Fälle.
+
+## 2026-12-19 – GIFs der 8 fertigen 128³-Testläufe (Claude, nur CPU)
+
+- Neues Skript `Praktikum_Datenzubereitung/plot_training_test_gif.py`: je Fall ein GIF aus `medium.npz` (33 Medium-Snapshots, Mittelebene aus den 3D-Zuständen) und `supernova.npz` (Mittelebenen, jedes 2. von 201 Diagnosebildern → 101 Bilder bis 10 t_sf). Felder: n_H [cm⁻³] (log), T = 10⁴ K · P/ρ (log, μ = 0,61), |v| [km/s]; feste Farbskalen je Film (Perzentile über alle Bilder). Überschreibt nichts.
+- Erzeugt für alle 8 fertigen 128³-Fälle (CPU, ≈ 2 min je Fall, parallel). GIFs (12–22 MB) liegen im jeweiligen Fallordner unter `/export/data/bgschwen/supernovae-thesis/training_test_20261219/` und als Kopie (git-ignoriert) unter `Praktikum_Datenzubereitung/training_test_20261219/gifs/`.
+- Erste Sichtung (`nh0p1_M2_kkb_128`): Die heiße Blase ist bei 10 t_sf stark asymmetrisch und erreicht in der Mittelebene den Boxrand (links bei x ≈ 0, y ≈ 100 pc) – deckt sich mit dem 64³-Randtest. Quantitative Auswertung (Machzahl, Abfall, Temperaturverteilung, Randkontakt) folgt.
+- Die vier 256³-Fälle laufen noch.
