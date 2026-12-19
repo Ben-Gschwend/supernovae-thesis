@@ -1,0 +1,75 @@
+{
+  "description": "Referenz aus dem 256\u00b3-Fit der Gitterstudie (grid_convergence_summary.json): R_sf = 18,57 pc n^-0,428, t_sf = 27,04 kyr n^-0,573 (t_sf: Parabelfit tsf_convergence). Kein Simulationsmanifest, nur Eingabe f\u00fcr prepare-scaled --reference-manifest.",
+  "runs": [
+    {
+      "hydrogen_number_density_cm3": 0.1,
+      "cooling": true,
+      "status": "complete",
+      "shell_formation": {
+        "status": "measured",
+        "radius_pc": 49.75215579188942,
+        "time_kyr": 101.1595030687632
+      }
+    },
+    {
+      "hydrogen_number_density_cm3": 0.5,
+      "cooling": true,
+      "status": "complete",
+      "shell_formation": {
+        "status": "measured",
+        "radius_pc": 24.983469062250315,
+        "time_kyr": 40.22507613622902
+      }
+    },
+    {
+      "hydrogen_number_density_cm3": 1.0,
+      "cooling": true,
+      "status": "complete",
+      "shell_formation": {
+        "status": "measured",
+        "radius_pc": 18.57,
+        "time_kyr": 27.04
+      }
+    },
+    {
+      "hydrogen_number_density_cm3": 5.0,
+      "cooling": true,
+      "status": "complete",
+      "shell_formation": {
+        "status": "measured",
+        "radius_pc": 9.325083769769432,
+        "time_kyr": 10.75218863011098
+      }
+    },
+    {
+      "hydrogen_number_density_cm3": 10.0,
+      "cooling": true,
+      "status": "complete",
+      "shell_formation": {
+        "status": "measured",
+        "radius_pc": 6.931255430266531,
+        "time_kyr": 7.227809329025594
+      }
+    },
+    {
+      "hydrogen_number_density_cm3": 50.0,
+      "cooling": true,
+      "status": "complete",
+      "shell_formation": {
+        "status": "measured",
+        "radius_pc": 3.480588988524753,
+        "time_kyr": 2.874066911544344
+      }
+    },
+    {
+      "hydrogen_number_density_cm3": 100.0,
+      "cooling": true,
+      "status": "complete",
+      "shell_formation": {
+        "status": "measured",
+        "radius_pc": 2.587092183069428,
+        "time_kyr": 1.931998065708188
+      }
+    }
+  ]
+}
