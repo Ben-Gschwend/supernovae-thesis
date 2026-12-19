@@ -3266,3 +3266,17 @@ Beim Betrachten von `grid_convergence_20261209/grid_convergence_radius_vs_densit
 - **Freigabe:** Nutzer: „ich will noch einen run mit 5rsf machen zum vergleichen“.
 - **Setup:** wie die 6-R_sf-Läufe, `prepare --box-factor 5 --mach 2 --cells 128` → `/export/data/bgschwen/supernovae-thesis/training_test_5rsf_20261219/`. L = 248,8 pc (0,1) bzw. 12,94 pc (100), Δx = 1,943 bzw. 0,1011 pc (= R_sf/25,6), dv = 2,33 bzw. 3,52.
 - **Start:** ≈ 18:50 UTC; compgpu8 GPUs 2/5/7 und compgpu10 GPU 7 (autocvd, vorher frei). Alle vier Medien laufen fehlerfrei an.
+
+## 2026-12-19 – Vergleich Box 4 / 5 / 6 R_sf (M = 2, 128³, bis 10 t_sf) (Claude, Auswertung nur CPU)
+
+- 5-R_sf-Läufe vollständig (`complete`). Heißes Gas T > 10⁵ K; Randkontakt = erste heiße Zelle auf einer Boxfläche; Machzahl = Volumenmittel |v|/c_s im Medium, t = 1,5–2.
+
+| Fall | 4 R_sf Kontakt | 5 R_sf Kontakt | 6 R_sf Kontakt | R_max bei 10 t_sf (4/5/6) | M (4/5/6) |
+|---|---|---|---|---|---|
+| 0,1 Revert | 5,0 t_sf | nie | nie | 2,35 / 2,55 / 2,49 | 2,04 / 2,02 / 2,04 |
+| 0,1 KKB | 3,2 t_sf | nie | nie | 2,32 / 2,50 / 2,39 | 1,58 / 1,58 / 1,59 |
+| 100 Revert | 4,8 t_sf | nie | nie | 2,32 / 2,22 / 2,38 | 2,21 / 2,19 / 2,07 |
+| 100 KKB | 1,8 t_sf | **2,8 t_sf** | nie | 2,37 / 3,01 / 2,12 | 2,42 / 2,46 / 2,51 |
+
+- **Interpretation (vorsichtig):** 5 R_sf reicht in 3 von 4 Fällen, aber nicht für 100 cm⁻³ mit KKB (Kontakt ab 2,8 t_sf; ein einzelner Kanal heißen Gases). Mit Boxhälfte 2,5 R_sf und R_max ≈ 2,2–2,55 R_sf in den übrigen Fällen ist die Reserve dort gering. 6 R_sf: in allen Fällen kein Kontakt. Unterschiede in R_max zwischen den Boxen sind z. T. Zufall der Turbulenzrealisierung (gleicher Seed, aber andere Box/dv) → nur eine Realisierung je Fall.
+- GIFs unter `/export/data/bgschwen/supernovae-thesis/training_test_5rsf_20261219/`, verkleinert (git-ignoriert) in `Praktikum_Datenzubereitung/training_test_5rsf_20261219/gifs/`.
