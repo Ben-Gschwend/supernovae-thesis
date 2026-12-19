@@ -1,0 +1,16 @@
+{
+  "0.1": {
+    "R_over_Rsf_at_10tsf": 1.9375,
+    "boundary_pressure_change_gt_1pct_from_tsf": 9.049406428198168,
+    "max_boundary_pressure_change": 0.34039974212646484,
+    "box_pc": 199.0086231675577,
+    "dx_pc": 3.109509736993089
+  },
+  "100": {
+    "R_over_Rsf_at_10tsf": 1.875,
+    "boundary_pressure_change_gt_1pct_from_tsf": null,
+    "max_boundary_pressure_change": 0.0005824565887451172,
+    "box_pc": 10.348368732277711,
+    "dx_pc": 0.16169326144183924
+  }
+}
