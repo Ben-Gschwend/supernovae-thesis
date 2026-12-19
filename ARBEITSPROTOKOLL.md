@@ -3238,3 +3238,10 @@ Beim Betrachten von `grid_convergence_20261209/grid_convergence_radius_vs_densit
 - Erzeugt für alle 8 fertigen 128³-Fälle (CPU, ≈ 2 min je Fall, parallel). GIFs (12–22 MB) liegen im jeweiligen Fallordner unter `/export/data/bgschwen/supernovae-thesis/training_test_20261219/` und als Kopie (git-ignoriert) unter `Praktikum_Datenzubereitung/training_test_20261219/gifs/`.
 - Erste Sichtung (`nh0p1_M2_kkb_128`): Die heiße Blase ist bei 10 t_sf stark asymmetrisch und erreicht in der Mittelebene den Boxrand (links bei x ≈ 0, y ≈ 100 pc) – deckt sich mit dem 64³-Randtest. Quantitative Auswertung (Machzahl, Abfall, Temperaturverteilung, Randkontakt) folgt.
 - Die vier 256³-Fälle laufen noch.
+
+## 2026-12-19 – Ausdehnung des heißen Gases in den 8 fertigen 128³-Testläufen (Claude, nur CPU)
+
+- **Anlass:** Nutzer sieht in den GIFs, dass 4 R_sf nicht reichen; erwägt 5 oder 6 R_sf.
+- **Methode:** In den 51 gespeicherten 3D-Zuständen je Fall heißes Gas = T > 10⁵ K (T = 10⁴ K · P/ρ). Randkontakt = erste heiße Zelle auf einer Boxfläche. Größter Abstand heißer Zellen vom Zentrum (R_max in R_sf), Potenzfit R_max ∝ t^a über 1 t_sf bis Kontakt bzw. Ende, extrapoliert auf 10 t_sf.
+- **Ergebnis:** M = 0,5 (alle vier): kein Randkontakt bis 10 t_sf, R_max ≈ 1,9–2,0 R_sf (Box 4 R_sf reicht knapp). M = 2: Randkontakt bei 3,2 t_sf (0,1, KKB), 5,0 t_sf (0,1, Revert), 1,8 t_sf (100, KKB), 4,8 t_sf (100, Revert). Extrapolierter Bedarf bei 10 t_sf: Box ≈ 5,0–5,6 R_sf; für 100 cm⁻³/M 2/KKB 8,7 R_sf, aber aus nur 1–1,8 t_sf gefittet → unsicher.
+- **Interpretation (vorsichtig):** Für M = 2 genügt 5 R_sf vermutlich nicht immer; 6 R_sf (Boxhälfte 3 R_sf) gibt Reserve. Größere Box kostet Auflösung (bei 128³: Δx = R_sf/21,3 statt R_sf/32) → mehr Overcooling, besonders bei hohen Dichten. R_max ist ein Extremwert (einzelne Zelle, Schwelle 10⁵ K frei gewählt).
