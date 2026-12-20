@@ -23,3 +23,5 @@ Praktikum_Datenzubereitung/mach_calibration*/
 # Local application state (database, cache, logs and private keys)
 /config/
 /Praktikum_Datenzubereitung/fd_riemann_forcing_comparison/medium_nh0p1_legacy_ou.log
+Praktikum_Datenzubereitung/training_test_gifs_*/
+Praktikum_Datenzubereitung/training_test_*/gifs/

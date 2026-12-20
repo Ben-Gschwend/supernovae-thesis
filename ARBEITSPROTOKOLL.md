@@ -3284,3 +3284,8 @@ Beim Betrachten von `grid_convergence_20261209/grid_convergence_radius_vs_densit
 ## 2026-12-20 – Alle 12 Testläufe (4 R_sf) abgeschlossen
 
 - Alle 12 Fälle `complete`, keiner abgebrochen. 256³-Läufe beendet (UTC): `nh100_M0p5_revert_256` 18:47 (compgpu11), `nh100_M2_revert_256` 20:47 (compgpu11), `nh100_M0p5_kkb_256` 22:13 (compgpu14), `nh100_M2_kkb_256` 23:10 (compgpu14); Laufzeit Medium + SN ≈ 4,7–9,1 h. Die Frage, ob die M = 2-256³-Läufe gestoppt werden sollen, hat sich damit erledigt (nicht gestoppt). Wegen Randkontakt bei 4 R_sf sind die M = 2-Fälle nur eingeschränkt nutzbar; die M = 0,5-Fälle eignen sich für den Auflösungsvergleich 128³/256³.
+
+## 2026-12-20 – Alle Test-GIFs im Projekt gesammelt
+
+- Alle 20 GIFs (12 Testläufe 4 R_sf inkl. 256³, je 4 Läufe 5 R_sf und 6 R_sf) in voller Größe nach `Praktikum_Datenzubereitung/training_test_gifs_20261219/` kopiert, Namensschema `<Box>_<Fall>.gif` (z. B. `6rsf_nh100_M2_kkb_128.gif`), zusammen ≈ 340 MB. Originale bleiben in den Fallordnern auf `/export/data`.
+- **Korrektur:** In den Einträgen vom 19.12. stand, die Kopien unter `training_test_*/gifs/` seien git-ignoriert. Das stimmte nicht (`.gitignore` erfasste nur `Praktikum_Datenzubereitung/*.gif`); committet wurden sie aber nie. `.gitignore` um `training_test_gifs_*/` und `training_test_*/gifs/` ergänzt.
