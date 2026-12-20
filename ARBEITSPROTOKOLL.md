@@ -3331,3 +3331,10 @@ Beim Betrachten von `grid_convergence_20261209/grid_convergence_radius_vs_densit
 
 - Auf Auftrag des Nutzers in `run0000`, `run0002`, `run0005`, `run0006`, `run0007` (`/export/scratch/bgschwen/supernovae-thesis/training_sweep_20261220/`) `.claim`, `status.json` und das unvollständige `medium.log` gelöscht (keine `medium.npz` vorhanden). Danach im Batch 0 Belegungen und 0 Statusdateien → alle 400 Fälle offen.
 - Nutzerentscheidung: Train/Test-Split erst später festlegen (der Manifest-Split ist nur ein Vorschlag); zuerst die 400 Läufe erzeugen. Sweep weiterhin **nicht gestartet**, Start nur auf ausdrückliche Anweisung.
+
+## 2026-12-21 – Start des 400er-Trainingsdaten-Sweeps (Claude, mit ausdrücklicher Nutzerfreigabe)
+
+- **Freigabe:** Nutzer 21.12.2026, 00:22 MEZ („ja“ auf: Worker nur 256³ auf A100/H100/H200, nur 128³ auf TITAN Xp). Box 6 R_sf (Nutzer: „Wir nehmen 6rsf“), Split später.
+- **Batch:** `/export/scratch/bgschwen/supernovae-thesis/training_sweep_20261220/` (Manifest, je Lauf `runNNNN/` mit `medium.npz`, `medium_summary.json`, `supernova.npz`, `full_states/`, Logs, `status.json`; Worker-Logs unter `logs/`).
+- **Worker (`run_training_sweep run … --max-parallel 10 --only-cells …`, per `setsid -f nohup`):** 256³ auf compgpu7, 8, 9, 10, 14 (A100 40 GB), compgpu11 (H100), compgpu12 (H200); 128³ auf compgpu1, compgpu2 (TITAN Xp 12 GB). Jeder Worker nutzt nur von autocvd als frei gemeldete GPUs, je GPU ein Lauf, bis keine passenden Fälle mehr offen sind. Nicht erreichbar (SSH abgelehnt): compgpu3, 4, 13, 15, 16; ausgelassen: compgpu5 (RTX 2080 Ti 11 GB, ungetestet), compgpu6 (GPU-Defekt). Host-Schlüssel von compgpu15/16 mit Nutzerzustimmung in `~/.ssh/known_hosts` übernommen.
+- **Anlauf (00:27 MEZ):** run0000, run0001, run0003 auf compgpu2 GPUs 9/8/7, Medien laufen; alle A100/H100/H200 und compgpu1 zu dem Zeitpunkt belegt → 256³-Worker warten.
