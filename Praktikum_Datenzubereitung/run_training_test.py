@@ -166,6 +166,42 @@ def _gpu_memory_mib(gpu: int) -> int:
     return int(out.stdout.strip())
 
 
+def medium_summary(case: dict) -> dict:
+    """Eingaben und am Mediumende (t = 2) gemessene Größen; schreibt ``medium_summary.json``.
+
+    Machzahl wie in der Kalibrierung: Volumenmittel |v|/c_s mit c_s = sqrt(gamma P/rho); zusätzlich
+    massengewichtet. Die mittlere Dichte ist in der periodischen Box erhalten (Kontrollwert).
+    """
+    d = Path(case["dir"])
+    z = np.load(d / "medium.npz")
+    meta = json.loads(str(z["metadata_json"]))
+    lay, sc = meta["state_layout"], meta["physical_scaling"]
+    a = np.asarray(z["primitive_state"], dtype=np.float64)
+    rho, p = a[lay["density_index"]], a[lay["pressure_index"]]
+    v = np.sqrt(sum(a[lay[f"velocity_{c}_index"]] ** 2 for c in "xyz"))
+    mach = v / np.sqrt(5.0 / 3.0 * p / rho)
+    n_unit = case["n_H"]                               # Medium startet mit ρ = 1 (Code) ≙ Eingabedichte
+    temp = TEMPERATURE_K * p / rho                       # T = 10⁴ K · P/ρ (μ = 0,61)
+    out = {
+        "id": case["id"], "split": case.get("split"),
+        "input": {"n_H_cm3": case["n_H"], "driving_velocity": case["driving_velocity"],
+                  "target_mach": case.get("target_mach"), "turbulence_seed": case.get("turbulence_seed"),
+                  "box_pc": case["box_pc"], "cells": case["cells"], "cooling_variant": case["cooling_variant"]},
+        "measured_t2": {
+            "time_code": float(z["final_time"]) if "final_time" in z.files else None,
+            "mean_n_H_cm3": float(rho.mean() * n_unit), "mean_density_code": float(rho.mean()),
+            "mach_volume": float(mach.mean()),
+            "mach_mass": float((rho * mach).sum() / rho.sum()),
+            "sigma_ln_rho": float(np.log(rho).std()),
+            "n_H_min_cm3": float(rho.min() * n_unit), "n_H_max_cm3": float(rho.max() * n_unit),
+            "T_mean_volume_K": float(temp.mean()), "T_min_K": float(temp.min()),
+            "velocity_rms_km_s": float(np.sqrt((v ** 2).mean()) * sc["velocity_unit_km_per_s"]),
+        },
+    }
+    (d / "medium_summary.json").write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n")
+    return out
+
+
 def _run_case(case: dict, gpu: int) -> None:
     d = Path(case["dir"])
     env = {**os.environ, **case["env"], "PYTHONPATH": os.pathsep.join(map(str, (OVERLAY, ASTRONOMIX))),
@@ -179,6 +215,10 @@ def _run_case(case: dict, gpu: int) -> None:
     if rc != 0 or not (d / "medium.npz").exists():
         _status(case, phase="failed_medium")
         return
+    try:
+        _status(case, medium_measured=medium_summary(case)["measured_t2"])
+    except Exception as exc:                       # Diagnose darf den Lauf nicht abbrechen
+        _status(case, medium_summary_error=repr(exc))
     if case.get("sn_command") is None:          # reine Medienläufe (Kalibrierung)
         _status(case, phase="complete")
         return

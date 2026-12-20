@@ -10,6 +10,8 @@ KKB-Kalibrierung (``kkb_mach_calibration_20261220``). Medium speichert nur den E
         autocvd auf freie GPUs, nimmt 256³-Fälle nur auf GPUs mit ≥ 39 GB, sonst 128³; läuft, bis
         keine offenen Fälle mehr übrig sind (Belegung über ``.claim``, mehrere Knoten parallel möglich)
   status <dir>                                            – Übersicht
+  summary <dir>                                           – Tabelle aller Läufe (Eingaben + bei t = 2
+        gemessene Größen aus ``medium_summary.json``) als ``summary.csv`` im Batchverzeichnis
 """
 
 from __future__ import annotations
@@ -174,6 +176,31 @@ def status(base: Path) -> None:
         print(f"{cells}³ {phase:18s} {n}")
 
 
+def summary(base: Path) -> Path:
+    import csv
+
+    manifest = json.loads((base / "manifest.json").read_text())
+    rows = []
+    for c in manifest["cases"]:
+        f = Path(c["dir"]) / "medium_summary.json"
+        s = Path(c["dir"]) / "status.json"
+        row = {"id": c["id"], "split": c["split"], "n_H_input_cm3": c["n_H"], "dv_input": c["driving_velocity"],
+               "target_mach": c["target_mach"], "turbulence_seed": c["turbulence_seed"], "cells": c["cells"],
+               "box_pc": c["box_pc"], "t_sf_kyr": c["t_sf_kyr"],
+               "phase": json.loads(s.read_text()).get("phase") if s.exists() else "offen"}
+        if f.exists():
+            row.update({f"t2_{k}": v for k, v in json.loads(f.read_text())["measured_t2"].items()})
+        rows.append(row)
+    keys = list(dict.fromkeys(k for r in rows for k in r))
+    out = base / "summary.csv"
+    with out.open("w", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=keys)
+        w.writeheader()
+        w.writerows(rows)
+    print(f"{out}: {len(rows)} Läufe, {sum('t2_mach_volume' in r for r in rows)} mit Messwerten bei t = 2")
+    return out
+
+
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = p.add_subparsers(dest="command", required=True)
@@ -187,11 +214,14 @@ def main(argv=None) -> int:
     r.add_argument("--max-parallel", type=int, default=8)
     r.add_argument("--only-cells", type=int, choices=(128, 256), default=None)
     sub.add_parser("status").add_argument("output_dir", type=Path)
+    sub.add_parser("summary").add_argument("output_dir", type=Path)
     args = p.parse_args(argv)
     if args.command == "prepare":
         prepare(args.output_dir, args.num, args.seed, args.num_test)
     elif args.command == "run":
         run(args.output_dir, args.max_parallel, args.only_cells)
+    elif args.command == "summary":
+        summary(args.output_dir)
     else:
         status(args.output_dir)
     return 0

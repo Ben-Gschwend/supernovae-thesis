@@ -3319,3 +3319,10 @@ Beim Betrachten von `grid_convergence_20261209/grid_convergence_radius_vs_densit
 - Nach ≈ 2 min alle Worker und Kindprozesse beendet (`pkill -f` auf das Batchverzeichnis; danach auf allen neun Knoten keine Prozesse mehr). Angelaufen waren nur die Medien von `run0000` (compgpu2 GPU 9), `run0002` (compgpu14 GPU 2), `run0005` (compgpu7 GPU 0), `run0006` (compgpu8 GPU 6), `run0007` (compgpu10 GPU 1); keine Ergebnisse entstanden.
 - Zurückgeblieben in diesen 5 Fallordnern: `.claim`, `status.json` (phase „medium“), unvollständiges `medium.log`. Vor einem Start mit Freigabe zurücksetzen, sonst überspringen die Worker diese Fälle.
 - **Regel bekräftigt:** Sweep erst nach ausdrücklicher Startanweisung des Nutzers starten.
+
+## 2026-12-20 – Eingaben und Messwerte des Mediums bei t = 2 je Lauf speichern (Claude)
+
+- **Nutzerwunsch:** Für das NN je Lauf Eingabedichte, Eingabe-dv sowie tatsächliche mittlere Dichte und Machzahl bei t = 2 speichern.
+- **Umsetzung:** `run_training_test.medium_summary` (vom gemeinsamen Runner nach jedem Medium aufgerufen, auch im Sweep) schreibt `medium_summary.json` je Lauf und trägt die Messwerte in `status.json` ein: Eingaben (n_H, dv, Ziel-M, Turbulenz-Seed, Box, Zellen, Kühlvariante) und gemessen bei t = 2: mittlere Dichte (cm⁻³ und Code), Machzahl Volumenmittel |v|/c_s (wie Kalibrierung) und massengewichtet, σ(ln ρ), min/max n_H, mittlere und minimale Temperatur, v_rms. Fehler in dieser Diagnose brechen den Lauf nicht ab. `run_training_sweep summary <dir>` fasst alles zu `summary.csv` zusammen.
+- **Hinweis:** Die mittlere Dichte ist in der periodischen Box erhalten (Test: 0,99981 in Codeeinheiten, Abweichung 0,02 %, vermutlich float32-Rundung) – sie ist ein Kontrollwert, kein freier Parameter. Die Machzahl bei t = 2 ist ein Einzelzeitpunkt (Kalibrierung nutzte das Mittel t = 1,5–2; Schwankung ≈ ±2–5 %).
+- Getestet an zwei vorhandenen KKB-Medien (128³ und 256³). Sweep nicht gestartet.
