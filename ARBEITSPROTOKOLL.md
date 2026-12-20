@@ -3289,3 +3289,10 @@ Beim Betrachten von `grid_convergence_20261209/grid_convergence_radius_vs_densit
 
 - Alle 20 GIFs (12 Testläufe 4 R_sf inkl. 256³, je 4 Läufe 5 R_sf und 6 R_sf) in voller Größe nach `Praktikum_Datenzubereitung/training_test_gifs_20261219/` kopiert, Namensschema `<Box>_<Fall>.gif` (z. B. `6rsf_nh100_M2_kkb_128.gif`), zusammen ≈ 340 MB. Originale bleiben in den Fallordnern auf `/export/data`.
 - **Korrektur:** In den Einträgen vom 19.12. stand, die Kopien unter `training_test_*/gifs/` seien git-ignoriert. Das stimmte nicht (`.gitignore` erfasste nur `Praktikum_Datenzubereitung/*.gif`); committet wurden sie aber nie. `.gitignore` um `training_test_gifs_*/` und `training_test_*/gifs/` ergänzt.
+
+## 2026-12-20 – Löst höhere Auflösung das Revert-Problem? (Claude, nur CPU)
+
+- **Frage des Nutzers:** Braucht man Klemmen + Kappe + Boden (KKB) noch, wenn bei hohen Dichten 256³ verwendet wird?
+- **Prüfung:** In allen 20 Testmedien Machzahl und innere Energie im vorletzten gegenüber dem letzten Snapshot (letzter Schritt auf t_end gekürzt) sowie Anteil der Zellen mit P/ρ < 0,99 · 1,034 (Floor 10⁴ K).
+- **Ergebnis:** Revert bei 256³ zeigt den Sprung weiterhin, teils stärker: `nh100_M0p5_revert_256` M 0,51 → 0,69, E_int −46 %, danach 97 % der Zellen unter dem Floor; `nh100_M2_revert_256` E_int −4 %, 48 % unter Floor. Bei 128³ (100 cm⁻³) je nach Box −3 bis −52 %. Revert bei 0,1 cm⁻³: 51–86 % unter dem Floor (Expansionskühlung, unabhängig von der Auflösung). KKB: in allen Fällen |ΔE_int| ≤ 0,5 %, Machzahl stabil; die angezeigten Anteile „unter Floor“ bei KKB (bis 27 %) sind Zellen knapp am Boden (P/ρ ≈ 1,014–1,03 wegen μ-Unterschied), nicht darunter.
+- **Folgerung:** Der Sprung ist ein Zeitschritt-/Algorithmusproblem des Revert-Floors, kein Auflösungseffekt. KKB (bzw. mindestens der harte Boden) bleibt auch mit 256³ nötig.
