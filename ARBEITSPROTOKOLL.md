@@ -3326,3 +3326,8 @@ Beim Betrachten von `grid_convergence_20261209/grid_convergence_radius_vs_densit
 - **Umsetzung:** `run_training_test.medium_summary` (vom gemeinsamen Runner nach jedem Medium aufgerufen, auch im Sweep) schreibt `medium_summary.json` je Lauf und trägt die Messwerte in `status.json` ein: Eingaben (n_H, dv, Ziel-M, Turbulenz-Seed, Box, Zellen, Kühlvariante) und gemessen bei t = 2: mittlere Dichte (cm⁻³ und Code), Machzahl Volumenmittel |v|/c_s (wie Kalibrierung) und massengewichtet, σ(ln ρ), min/max n_H, mittlere und minimale Temperatur, v_rms. Fehler in dieser Diagnose brechen den Lauf nicht ab. `run_training_sweep summary <dir>` fasst alles zu `summary.csv` zusammen.
 - **Hinweis:** Die mittlere Dichte ist in der periodischen Box erhalten (Test: 0,99981 in Codeeinheiten, Abweichung 0,02 %, vermutlich float32-Rundung) – sie ist ein Kontrollwert, kein freier Parameter. Die Machzahl bei t = 2 ist ein Einzelzeitpunkt (Kalibrierung nutzte das Mittel t = 1,5–2; Schwankung ≈ ±2–5 %).
 - Getestet an zwei vorhandenen KKB-Medien (128³ und 256³). Sweep nicht gestartet.
+
+## 2026-12-20 – 5 versehentlich angelaufene Sweep-Fälle zurückgesetzt (Claude, Nutzerauftrag)
+
+- Auf Auftrag des Nutzers in `run0000`, `run0002`, `run0005`, `run0006`, `run0007` (`/export/scratch/bgschwen/supernovae-thesis/training_sweep_20261220/`) `.claim`, `status.json` und das unvollständige `medium.log` gelöscht (keine `medium.npz` vorhanden). Danach im Batch 0 Belegungen und 0 Statusdateien → alle 400 Fälle offen.
+- Nutzerentscheidung: Train/Test-Split erst später festlegen (der Manifest-Split ist nur ein Vorschlag); zuerst die 400 Läufe erzeugen. Sweep weiterhin **nicht gestartet**, Start nur auf ausdrückliche Anweisung.
