@@ -90,8 +90,8 @@ def _dv(n_h: float, mach: float, box_pc: float) -> float:
 
 
 def case_setup(n_h: float, mach: float, variant: str, cells: int, base: Path,
-               box_factor: float = BOX_FACTOR) -> dict:
-    case_id = f"nh{_tag(n_h)}_M{_tag(mach)}_{variant}_{cells}"
+               box_factor: float = BOX_FACTOR, dv: float | None = None, case_id: str | None = None) -> dict:
+    case_id = case_id or f"nh{_tag(n_h)}_M{_tag(mach)}_{variant}_{cells}"
     d = base / case_id
     r_sf = RSF_FIT[0] * n_h ** RSF_FIT[1]
     t_sf = TSF_FIT[0] * n_h ** TSF_FIT[1]
@@ -99,7 +99,7 @@ def case_setup(n_h: float, mach: float, variant: str, cells: int, base: Path,
     scaling = PhysicalScaling(box, n_h, TEMPERATURE_K, mean_molecular_weight=0.61)
     duration_code = END_TIME_FACTOR * t_sf / (1.0e3 * scaling.time_unit_myr)
     injection_cells, smoothing_cells = 4.0 * cells / 128, 2.0 * cells / 128
-    dv = _dv(n_h, mach, box)
+    dv = _dv(n_h, mach, box) if dv is None else dv
     medium = d / "medium.npz"
     medium_cmd = [
         PYTHON, "-u", str(MEDIUM_SCRIPT),
@@ -178,6 +178,9 @@ def _run_case(case: dict, gpu: int) -> None:
     _status(case, medium_returncode=rc, medium_finish_utc=now())
     if rc != 0 or not (d / "medium.npz").exists():
         _status(case, phase="failed_medium")
+        return
+    if case.get("sn_command") is None:          # reine Medienläufe (Kalibrierung)
+        _status(case, phase="complete")
         return
     _status(case, phase="supernova", sn_start_utc=now())
     with (d / "supernova.log").open("x") as log:
