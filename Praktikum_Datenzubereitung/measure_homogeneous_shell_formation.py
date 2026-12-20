@@ -31,18 +31,50 @@ def _parse_full_state_args():
     --full-state-dir DIR    vollständige 3D-Zustände (float32, Felder wie primitive_state) als .npy speichern
     --full-state-every N    jeden N-ten aufgezeichneten Zeitpunkt speichern (Index 0 = Startzustand nach
                             der Einbringung, letzter Index = Endzeit; Standard 1)
+    --full-state-downsample F  vor dem Speichern konservativ um Faktor F je Achse vergröbern
+                            (Masse, Impuls, Gesamtenergie je F³ Zellen gemittelt; Standard 1 = aus)
     """
     parser = argparse.ArgumentParser(add_help=False)
     parser.add_argument("--full-state-dir", type=Path, default=None)
     parser.add_argument("--full-state-every", type=int, default=1)
+    parser.add_argument("--full-state-downsample", type=int, default=1)
     extra, rest = parser.parse_known_args(sys.argv[1:])
     sys.argv = [sys.argv[0], *rest]
     if extra.full_state_every < 1:
         raise ValueError("--full-state-every muss mindestens 1 sein.")
+    if extra.full_state_downsample < 1:
+        raise ValueError("--full-state-downsample muss mindestens 1 sein.")
     return extra
 
 
-def _record_snapshots(cells, hot_pressure_ratio, full_state_dir=None, full_state_every=1):
+def conservative_downsample(state, layout, factor, gamma=5.0 / 3.0):
+    """Primitiven Zustand (var, x, y, z) konservativ um ``factor`` je Achse vergröbern.
+
+    Mittelt Masse, Impuls und Gesamtenergie über factor³ Zellen und rechnet zurück. Der Druck bleibt
+    positiv, weil die kinetische Energie des Mittelwerts höchstens das Mittel der kinetischen Energie ist.
+    """
+    if factor == 1:
+        return np.asarray(state, dtype=np.float32)
+    a = np.asarray(state, dtype=np.float64)
+    n = a.shape[1] // factor
+    if a.shape[1] % factor or a.shape[1:] != (a.shape[1],) * 3:
+        raise ValueError(f"Gitter {a.shape[1:]} nicht durch {factor} teilbar bzw. nicht kubisch.")
+    block = lambda x: x.reshape(n, factor, n, factor, n, factor).mean(axis=(1, 3, 5))
+    rho = a[layout["density"]]
+    vel = [a[layout[f"velocity_{c}"]] for c in "xyz"]
+    energy = a[layout["pressure"]] / (gamma - 1.0) + 0.5 * rho * sum(v * v for v in vel)
+    rho_c = block(rho)
+    vel_c = [block(rho * v) / rho_c for v in vel]
+    p_c = (gamma - 1.0) * (block(energy) - 0.5 * rho_c * sum(v * v for v in vel_c))
+    out = np.empty((a.shape[0], n, n, n), dtype=np.float32)
+    out[layout["density"]], out[layout["pressure"]] = rho_c, p_c
+    for c, v in zip("xyz", vel_c):
+        out[layout[f"velocity_{c}"]] = v
+    return out
+
+
+def _record_snapshots(cells, hot_pressure_ratio, full_state_dir=None, full_state_every=1,
+                      layout=None, downsample=1):
     coords = np.arange(cells, dtype=float) + 0.5 - cells / 2
     r_squared = coords[:, None, None]**2 + coords[None, :, None]**2 + coords[None, None, :]**2
     bins = np.sqrt(r_squared).astype(np.int32).ravel()
@@ -57,7 +89,7 @@ def _record_snapshots(cells, hot_pressure_ratio, full_state_dir=None, full_state
         index = len(records)
         if full and index % full_state_every == 0:
             name = f"state_{index:04d}.npy"
-            np.save(full_state_dir / name, np.asarray(full[0], dtype=np.float32))
+            np.save(full_state_dir / name, conservative_downsample(full[0], layout, downsample))
             saved_states.append({"record_index": index, "time_code": float(time), "file": name})
         records.append((float(time), np.array(plane), np.array(sums),
                         float(hot_mass), float(face_delta), np.array(valid)))
@@ -144,8 +176,10 @@ def main():
         cooling_params.hydrogen_mass_fraction, cooling_params.metal_mass_fraction
     )
     threshold = scaling.temperature_code_from_kelvin(HOT_GAS_TEMPERATURE_K) / mu
+    layout = {name.removesuffix("_index"): int(i) for name, i in medium["state_layout"].items()}
     recorder, records, cell_counts, saved_states = _record_snapshots(
-        cells, threshold, full_state.full_state_dir, full_state.full_state_every)
+        cells, threshold, full_state.full_state_dir, full_state.full_state_every,
+        layout, full_state.full_state_downsample)
     config = config._replace(return_snapshots=False, activate_snapshot_callback=True)
     config = cooling_variants.apply_floor(config)
     # Keep the cadence ceiling from the original full-snapshot path.
@@ -205,7 +239,10 @@ def main():
         )
     if full_state.full_state_dir is not None:
         index = {"fields": {name.removesuffix("_index"): int(i) for name, i in medium["state_layout"].items()},
-                 "dtype": "float32", "shape": [len(medium["state_layout"]), cells, cells, cells],
+                 "dtype": "float32",
+                 "shape": [len(medium["state_layout"])] + [cells // full_state.full_state_downsample] * 3,
+                 "simulation_cells": cells, "downsample": full_state.full_state_downsample,
+                 "downsample_method": "konservativ: Mittel von Masse, Impuls, Gesamtenergie je Block (gamma 5/3)",
                  "time_unit_kyr": scaling.time_unit_myr * 1000, "medium_time_code": float(medium_time),
                  "every": full_state.full_state_every, "num_records": len(records),
                  "states": [{**entry, "time_kyr": entry["time_code"] * scaling.time_unit_myr * 1000}
