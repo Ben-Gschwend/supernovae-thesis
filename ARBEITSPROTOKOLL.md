@@ -3345,3 +3345,9 @@ Beim Betrachten von `grid_convergence_20261209/grid_convergence_radius_vs_densit
 - Zurückgesetzt (Log und Status als `medium_oom_versuch1.log` / `status_oom_versuch1.json` behalten, `.claim` gelöscht) → wird von einem Worker neu gestartet. Überwachung meldet nur neue Fehlschläge.
 - Stand 05:30 MEZ: 128³ 11 fertig, 14 laufend, 240 offen; 256³ 3 fertig, 9 laufend, 123 offen.
 - **Mögliche Verbesserung (nicht umgesetzt, Worker laufen weiter):** Läufe, die in den ersten Minuten mit Speichermangel abbrechen, automatisch freigeben und erneut einreihen.
+
+## 2026-12-21 – Sweep: zweite GPU-Kollision (run0108), automatische Rücksetzung eingerichtet (Claude)
+
+- `run0108` (256³) auf compgpu9 GPU 3 um 12:26 MEZ nach 28 s mit Speichermangel im Medium abgebrochen – gleiche Ursache wie run0033 (fremder Prozess auf derselben, zuvor freien GPU). Zurückgesetzt.
+- Überwachung (Claude-Sitzung, alle 10 min) setzt solche Fälle jetzt automatisch zurück: nur `failed_medium` ohne `medium.npz`, Abbruch < 5 min und `RESOURCE_EXHAUSTED` im Log; Log/Status werden als `medium_oom_versuchN.log` / `status_oom_versuchN.json` behalten, Einträge in `logs/auto_reset.log` des Batches. Alle anderen Fehler werden gemeldet und nicht angefasst.
+- Stand 12:28 MEZ: 76 Läufe fertig.
