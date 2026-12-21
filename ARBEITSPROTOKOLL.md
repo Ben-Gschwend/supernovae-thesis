@@ -3338,3 +3338,10 @@ Beim Betrachten von `grid_convergence_20261209/grid_convergence_radius_vs_densit
 - **Batch:** `/export/scratch/bgschwen/supernovae-thesis/training_sweep_20261220/` (Manifest, je Lauf `runNNNN/` mit `medium.npz`, `medium_summary.json`, `supernova.npz`, `full_states/`, Logs, `status.json`; Worker-Logs unter `logs/`).
 - **Worker (`run_training_sweep run … --max-parallel 10 --only-cells …`, per `setsid -f nohup`):** 256³ auf compgpu7, 8, 9, 10, 14 (A100 40 GB), compgpu11 (H100), compgpu12 (H200); 128³ auf compgpu1, compgpu2 (TITAN Xp 12 GB). Jeder Worker nutzt nur von autocvd als frei gemeldete GPUs, je GPU ein Lauf, bis keine passenden Fälle mehr offen sind. Nicht erreichbar (SSH abgelehnt): compgpu3, 4, 13, 15, 16; ausgelassen: compgpu5 (RTX 2080 Ti 11 GB, ungetestet), compgpu6 (GPU-Defekt). Host-Schlüssel von compgpu15/16 mit Nutzerzustimmung in `~/.ssh/known_hosts` übernommen.
 - **Anlauf (00:27 MEZ):** run0000, run0001, run0003 auf compgpu2 GPUs 9/8/7, Medien laufen; alle A100/H100/H200 und compgpu1 zu dem Zeitpunkt belegt → 256³-Worker warten.
+
+## 2026-12-21 – Sweep: run0033 durch GPU-Kollision fehlgeschlagen, zurückgesetzt (Claude)
+
+- `run0033` (256³, n = 27,6) auf compgpu8 GPU 7 um 05:04 MEZ gestartet und nach 40 s mit `RESOURCE_EXHAUSTED` (2,3 GB fehlten) im Medium abgebrochen. Ursache: Ein Prozess eines anderen Nutzers wurde zur selben Minute auf derselben, zuvor freien GPU gestartet (≈ 37 GB belegt); autocvd prüft nur, reserviert nicht. Kein Codefehler, keine Ergebnisse entstanden.
+- Zurückgesetzt (Log und Status als `medium_oom_versuch1.log` / `status_oom_versuch1.json` behalten, `.claim` gelöscht) → wird von einem Worker neu gestartet. Überwachung meldet nur neue Fehlschläge.
+- Stand 05:30 MEZ: 128³ 11 fertig, 14 laufend, 240 offen; 256³ 3 fertig, 9 laufend, 123 offen.
+- **Mögliche Verbesserung (nicht umgesetzt, Worker laufen weiter):** Läufe, die in den ersten Minuten mit Speichermangel abbrechen, automatisch freigeben und erneut einreihen.
