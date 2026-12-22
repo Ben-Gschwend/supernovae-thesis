@@ -203,9 +203,10 @@ def retry_supernova(base: Path, case_id: str, timeout: int) -> None:
     (d / "supernova.log").rename(d / f"supernova_versuch{n}.log")
     (d / "status.json").rename(d / f"status_sn_versuch{n}.json")
     (d / "full_states").rmdir()
-    rt._status(case, **{k: v for k, v in st.items() if not k.startswith("sn_")}, phase="supernova",
-               sn_retry=n, host=socket.gethostname(), gpu=gpu,
-               sn_start_utc=datetime.now(timezone.utc).isoformat())
+    fresh = {k: v for k, v in st.items() if not k.startswith("sn_")}
+    fresh.update(phase="supernova", sn_retry=n, host=socket.gethostname(), gpu=gpu,
+                 sn_start_utc=datetime.now(timezone.utc).isoformat())
+    rt._status(case, **fresh)
     print(f"{case_id}: Supernova-Wiederholung {n} auf {socket.gethostname()} GPU {gpu}", flush=True)
     env = {**os.environ, **case["env"], "PYTHONPATH": os.pathsep.join(map(str, (rt.OVERLAY, rt.ASTRONOMIX))),
            "CUDA_VISIBLE_DEVICES": str(gpu), "CUDA_DEVICE_ORDER": "PCI_BUS_ID", "JAX_PLATFORMS": "cuda,cpu",

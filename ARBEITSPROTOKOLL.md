@@ -3358,3 +3358,11 @@ Beim Betrachten von `grid_convergence_20261209/grid_convergence_radius_vs_densit
 - Neu: `run_training_sweep retry-sn <dir> <id>` wiederholt nur die Supernova (prüft: Phase `failed_supernova`, `medium.npz` vorhanden, keine SN-Ergebnisse; benennt altes Log/Status in `supernova_versuchN.log` / `status_sn_versuchN.json` um; wartet per autocvd auf eine passende freie GPU des Knotens).
 - Für run0190 auf compgpu12 gestartet (wartet bis zu 12 h auf eine freie GPU; Log `logs/retry_sn_run0190.log`). Überwachung neu gestartet (run0190 ausgenommen).
 - Stand 01:59 MEZ: 191 Läufe fertig (128³: 136, 256³: 55).
+
+## 2026-12-22 – Sweep: Fehler in retry-sn behoben; run0190 und run0255 SN-Wiederholung (Claude)
+
+- **Fehler:** Der erste `retry-sn`-Aufruf für run0190 stürzte beim Statusschreiben ab (`phase` doppelt übergeben), nachdem Log/Status bereits umbenannt und `full_states/` entfernt waren; nichts gerechnet, Medium unversehrt. Behoben; Zustand von run0190 wiederhergestellt (Dateien zurückbenannt, `full_states/` neu angelegt).
+- **run0255** (256³): Medium fertig (compgpu8 GPU 5), Supernova um 08:00 MEZ nach 47 s mit `RESOURCE_EXHAUSTED` abgebrochen (GPU-Kollision).
+- SN-Wiederholungen gestartet: run0190 auf compgpu12, run0255 auf compgpu8 (warten per autocvd auf freie passende GPU, bis 12 h; Logs `logs/retry_sn_<id>_2.log`).
+- Überwachung erweitert: SN-Abbrüche < 5 min mit `RESOURCE_EXHAUSTED` ohne Ergebnis → `retry-sn` automatisch auf demselben Knoten (höchstens 3 Wiederholungen), Eintrag in `logs/auto_reset.log`.
+- Stand 08:01 MEZ: 248 fertig (128³: 177, 256³: 71).
