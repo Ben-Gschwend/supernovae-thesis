@@ -3366,3 +3366,10 @@ Beim Betrachten von `grid_convergence_20261209/grid_convergence_radius_vs_densit
 - SN-Wiederholungen gestartet: run0190 auf compgpu12, run0255 auf compgpu8 (warten per autocvd auf freie passende GPU, bis 12 h; Logs `logs/retry_sn_<id>_2.log`).
 - Überwachung erweitert: SN-Abbrüche < 5 min mit `RESOURCE_EXHAUSTED` ohne Ergebnis → `retry-sn` automatisch auf demselben Knoten (höchstens 3 Wiederholungen), Eintrag in `logs/auto_reset.log`.
 - Stand 08:01 MEZ: 248 fertig (128³: 177, 256³: 71).
+
+## 2026-12-22 – Sweep-Zwischenstand 21:57 MEZ (Claude)
+
+- 372 von 400 fertig (128³: 261 fertig, 4 laufend, keiner offen; 256³: 111 fertig, 19 laufend, 4 offen). Scratch-Belegung 838 GB.
+- Automatische Eingriffe seit dem letzten Eintrag: run0303 SN-Wiederholung (läuft, 53 %), run0349 und run0356 Medium-OOM beim Start zurückgesetzt (beide compgpu9).
+- run0190: SN-Wiederholung auf compgpu12 nach 12 h ohne freie GPU abgelaufen (autocvd-Timeout, nichts verändert); neu auf compgpu14 mit 24 h Wartezeit gestartet.
+- `/export/data` wurde inzwischen vergrößert (6,4 TB, 5,8 TB frei; `/export/data/bgschwen` 3,0 TB, 2,8 TB frei). Kopie des Sweeps dorthin entscheidet der Nutzer nach Abschluss.
