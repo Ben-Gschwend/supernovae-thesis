@@ -3351,3 +3351,10 @@ Beim Betrachten von `grid_convergence_20261209/grid_convergence_radius_vs_densit
 - `run0108` (256³) auf compgpu9 GPU 3 um 12:26 MEZ nach 28 s mit Speichermangel im Medium abgebrochen – gleiche Ursache wie run0033 (fremder Prozess auf derselben, zuvor freien GPU). Zurückgesetzt.
 - Überwachung (Claude-Sitzung, alle 10 min) setzt solche Fälle jetzt automatisch zurück: nur `failed_medium` ohne `medium.npz`, Abbruch < 5 min und `RESOURCE_EXHAUSTED` im Log; Log/Status werden als `medium_oom_versuchN.log` / `status_oom_versuchN.json` behalten, Einträge in `logs/auto_reset.log` des Batches. Alle anderen Fehler werden gemeldet und nicht angefasst.
 - Stand 12:28 MEZ: 76 Läufe fertig.
+
+## 2026-12-22 – Sweep: run0190 Supernova durch Speichermangel abgebrochen, SN-Wiederholung (Claude)
+
+- `run0190` (256³, n = 47,8 cm⁻³): Medium auf compgpu12 GPU 1 vollständig (37 min, M(t=2) = 1,19); Supernova um 01:57 MEZ nach 28 s mit `RESOURCE_EXHAUSTED` abgebrochen (vermutlich fremder Prozess auf derselben GPU während der Mediumphase). Keine SN-Ergebnisse, Medium gültig.
+- Neu: `run_training_sweep retry-sn <dir> <id>` wiederholt nur die Supernova (prüft: Phase `failed_supernova`, `medium.npz` vorhanden, keine SN-Ergebnisse; benennt altes Log/Status in `supernova_versuchN.log` / `status_sn_versuchN.json` um; wartet per autocvd auf eine passende freie GPU des Knotens).
+- Für run0190 auf compgpu12 gestartet (wartet bis zu 12 h auf eine freie GPU; Log `logs/retry_sn_run0190.log`). Überwachung neu gestartet (run0190 ausgenommen).
+- Stand 01:59 MEZ: 191 Läufe fertig (128³: 136, 256³: 55).

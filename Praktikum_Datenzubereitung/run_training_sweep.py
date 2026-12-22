@@ -10,6 +10,8 @@ KKB-Kalibrierung (``kkb_mach_calibration_20261220``). Medium speichert nur den E
         autocvd auf freie GPUs, nimmt 256³-Fälle nur auf GPUs mit ≥ 39 GB, sonst 128³; läuft, bis
         keine offenen Fälle mehr übrig sind (Belegung über ``.claim``, mehrere Knoten parallel möglich)
   status <dir>                                            – Übersicht
+  retry-sn <dir> <id> [--timeout S]                       – nur die Supernova eines Laufs wiederholen
+        (Medium vorhanden, SN fehlgeschlagen); wartet per autocvd auf eine passende freie GPU dieses Knotens
   summary <dir>                                           – Tabelle aller Läufe (Eingaben + bei t = 2
         gemessene Größen aus ``medium_summary.json``) als ``summary.csv`` im Batchverzeichnis
 """
@@ -176,6 +178,46 @@ def status(base: Path) -> None:
         print(f"{cells}³ {phase:18s} {n}")
 
 
+def retry_supernova(base: Path, case_id: str, timeout: int) -> None:
+    import subprocess
+    from autocvd import autocvd
+
+    manifest = json.loads((base / "manifest.json").read_text())
+    case = next(c for c in manifest["cases"] if c["id"] == case_id)
+    d = Path(case["dir"])
+    st = json.loads((d / "status.json").read_text())
+    if st.get("phase") != "failed_supernova" or not (d / "medium.npz").exists():
+        raise RuntimeError(f"{case_id}: Phase {st.get('phase')!r} bzw. medium.npz fehlt – keine SN-Wiederholung.")
+    if (d / "supernova.npz").exists() or any((d / "full_states").glob("state_*.npy")):
+        raise RuntimeError(f"{case_id}: SN-Ergebnisse vorhanden – nicht überschreiben.")
+    deadline = time.time() + timeout
+    while True:
+        gpu = autocvd(num_gpus=1, timeout=max(60, int(deadline - time.time())), interval=30,
+                      set_env=False, progress=False)[0]
+        if rt._gpu_memory_mib(gpu) >= MIN_GPU_MIB[case["cells"]]:
+            break
+        if time.time() > deadline:
+            raise TimeoutError("keine passende GPU frei")
+        time.sleep(120)
+    n = len(list(d.glob("supernova_versuch*.log"))) + 1
+    (d / "supernova.log").rename(d / f"supernova_versuch{n}.log")
+    (d / "status.json").rename(d / f"status_sn_versuch{n}.json")
+    (d / "full_states").rmdir()
+    rt._status(case, **{k: v for k, v in st.items() if not k.startswith("sn_")}, phase="supernova",
+               sn_retry=n, host=socket.gethostname(), gpu=gpu,
+               sn_start_utc=datetime.now(timezone.utc).isoformat())
+    print(f"{case_id}: Supernova-Wiederholung {n} auf {socket.gethostname()} GPU {gpu}", flush=True)
+    env = {**os.environ, **case["env"], "PYTHONPATH": os.pathsep.join(map(str, (rt.OVERLAY, rt.ASTRONOMIX))),
+           "CUDA_VISIBLE_DEVICES": str(gpu), "CUDA_DEVICE_ORDER": "PCI_BUS_ID", "JAX_PLATFORMS": "cuda,cpu",
+           "XLA_PYTHON_CLIENT_PREALLOCATE": "false"}
+    with (d / "supernova.log").open("x") as log:
+        rc = subprocess.run(case["sn_command"], cwd=rt.OVERLAY, env=env, stdout=log,
+                            stderr=subprocess.STDOUT).returncode
+    rt._status(case, sn_returncode=rc, sn_finish_utc=datetime.now(timezone.utc).isoformat(),
+               phase="complete" if rc == 0 else "failed_supernova")
+    print(f"{case_id}: fertig, rc={rc}", flush=True)
+
+
 def summary(base: Path) -> Path:
     import csv
 
@@ -215,11 +257,17 @@ def main(argv=None) -> int:
     r.add_argument("--only-cells", type=int, choices=(128, 256), default=None)
     sub.add_parser("status").add_argument("output_dir", type=Path)
     sub.add_parser("summary").add_argument("output_dir", type=Path)
+    rs = sub.add_parser("retry-sn")
+    rs.add_argument("output_dir", type=Path)
+    rs.add_argument("case_id")
+    rs.add_argument("--timeout", type=int, default=6 * 3600)
     args = p.parse_args(argv)
     if args.command == "prepare":
         prepare(args.output_dir, args.num, args.seed, args.num_test)
     elif args.command == "run":
         run(args.output_dir, args.max_parallel, args.only_cells)
+    elif args.command == "retry-sn":
+        retry_supernova(args.output_dir, args.case_id, args.timeout)
     elif args.command == "summary":
         summary(args.output_dir)
     else:
