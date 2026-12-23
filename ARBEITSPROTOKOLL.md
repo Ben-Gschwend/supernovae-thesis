@@ -3389,3 +3389,9 @@ Beim Betrachten von `grid_convergence_20261209/grid_convergence_radius_vs_densit
 - **Folgerung:** Box 6 R_sf reicht für den Datensatz bis 10 t_sf; run0277 ist im letzten Zeitpunkt minimal betroffen (für das Training vermutlich unerheblich, ggf. markieren).
 - Ergebnisse: `Praktikum_Datenzubereitung/training_sweep_20261220_analysis/boundary_contact.{json,png,pdf}`.
 - Nutzerentscheidung (23.12.2026): run0277 bleibt trotz minimalem Randkontakt im letzten Zustand (4 Zellen auf Fläche x = L, T ≈ 10⁵ K) im Trainingsdatensatz. Abbildung: `training_sweep_20261220_analysis/run0277_last_state.png`.
+
+## 2026-12-23 – Sweep nach /export/data kopiert (Claude, Nutzerauftrag)
+
+- `rsync -a` von `/export/scratch/bgschwen/supernovae-thesis/training_sweep_20261220/` nach `/export/data/bgschwen/supernovae-thesis/training_sweep_20261220/`, fertig 10:19 MEZ. Prüfung: beide 890 GB (scheinbare Größe), je 24 042 Dateien, `rsync -n --size-only` ohne Abweichung.
+- Scratch-Kopie unverändert vorhanden (zwei Kopien); Löschen nur auf Nutzerentscheidung. `/export/data/bgschwen`: 1,1 TB von 3,0 TB belegt.
+- Hinweis: Pfade im Manifest (`dir`, Befehle) zeigen weiterhin auf scratch; für die Kopie auf /export/data Pfade relativ zum Batchverzeichnis auflösen.
