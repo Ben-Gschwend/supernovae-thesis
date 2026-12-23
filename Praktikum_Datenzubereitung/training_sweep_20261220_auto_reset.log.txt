@@ -1,0 +1,6 @@
+2026-12-21 12:28 run0108 zurückgesetzt (OOM nach 28 s auf compgpu9 GPU 3, Versuch 1)
+2026-12-22 14:12 run0303 SN-Wiederholung auf compgpu8 angestoßen (OOM nach 143 s, ssh rc=0)
+2026-12-22 16:02 run0349 zurückgesetzt (OOM nach 28 s auf compgpu9 GPU 3, Versuch 1)
+2026-12-22 17:42 run0356 zurückgesetzt (OOM nach 28 s auf compgpu9 GPU 2, Versuch 1)
+2026-12-22 21:57 run0190 SN-Wiederholung nach 12-h-Timeout auf compgpu12 neu auf compgpu14 gestartet (Wartezeit 24 h)
+2026-12-22 22:12 run0392 zurückgesetzt (OOM nach 28 s auf compgpu9 GPU 7, Versuch 1)

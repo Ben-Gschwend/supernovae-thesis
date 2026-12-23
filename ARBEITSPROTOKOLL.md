@@ -3373,3 +3373,11 @@ Beim Betrachten von `grid_convergence_20261209/grid_convergence_radius_vs_densit
 - Automatische Eingriffe seit dem letzten Eintrag: run0303 SN-Wiederholung (läuft, 53 %), run0349 und run0356 Medium-OOM beim Start zurückgesetzt (beide compgpu9).
 - run0190: SN-Wiederholung auf compgpu12 nach 12 h ohne freie GPU abgelaufen (autocvd-Timeout, nichts verändert); neu auf compgpu14 mit 24 h Wartezeit gestartet.
 - `/export/data` wurde inzwischen vergrößert (6,4 TB, 5,8 TB frei; `/export/data/bgschwen` 3,0 TB, 2,8 TB frei). Kopie des Sweeps dorthin entscheidet der Nutzer nach Abschluss.
+
+## 2026-12-23 – 400er-Trainingsdaten-Sweep abgeschlossen (Claude)
+
+- **Abschluss:** 23.12.2026 ≈ 08:10 MEZ, alle 400 Läufe `complete` (265 × 128³, 135 × 256³). Laufzeit des Sweeps ≈ 56 h (Start 21.12. 00:22 MEZ). Daten: `/export/scratch/bgschwen/supernovae-thesis/training_sweep_20261220/` (888 GB).
+- **Prüfung (CPU):** jeder Lauf hat `medium.npz`, `medium_summary.json`, `supernova.npz` und 51 Zustände `full_states/state_0000…0200.npy` in 128³ (Index 0 = nach Einbringung, letzter = 10,00 t_sf); in allen 400 Endzuständen keine NaN, Dichte und Druck positiv (frühere Zustände nicht einzeln geprüft). Machzahl bei t = 2 gegenüber Ziel: Mittel +1,6 %, Streuung 2,6 %, Bereich −6,4 … +7,9 %; minimale Temperatur 9621 K; mittlere Dichte weicht höchstens 0,047 % von der Eingabe ab.
+- **Störungen:** GPU-Kollisionen mit fremden Prozessen (autocvd reserviert nicht): Medium-OOM beim Start bei run0033, run0108, run0349, run0356, run0392 → zurückgesetzt und neu gerechnet; SN-OOM beim Start bei run0190, run0255, run0303 → nur SN wiederholt (`retry-sn`, Medium beibehalten). Ein Fehler in `retry-sn` (doppeltes `phase`) wurde behoben, ohne Datenverlust. Protokoll der Eingriffe: `Praktikum_Datenzubereitung/training_sweep_20261220_auto_reset.log.txt`.
+- **Tabelle:** `Praktikum_Datenzubereitung/training_sweep_20261220_summary.{csv,json}` (CSV git-ignoriert, JSON im Repo; Eingaben n_H, dv, Ziel-M, Seed, Zellen, Box, t_sf und Messwerte bei t = 2 je Lauf).
+- **Offen:** Train/Test-Split (Manifest-Split nur Vorschlag); dauerhafter Speicherort (Kopie nach `/export/data/bgschwen` entscheidet der Nutzer; `/export/data/bgschwen` inzwischen 3 TB); Randkontakt des heißen Gases bis 10 t_sf in den Sweep-Läufen noch nicht ausgewertet; GIFs/Stichproben-Visualisierung.
